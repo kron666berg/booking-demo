@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Онлайн-запись</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root {
+    --bg: #17181c; --card: #22242a; --fg: #f2f2f4; --hint: #9a9ca5; --line: #2f3138;
+    --accent: #d4a93a; --accent-fg: #16161a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+    font: 16px/1.35 -apple-system, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif; }
+  #app { min-height: 100%; display: flex; flex-direction: column; padding-bottom: 96px; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 14px 16px 10px;
+    display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+  header button { background: none; border: 0; color: var(--accent); font-size: 22px; line-height: 1; padding: 4px 8px 4px 0; cursor: pointer; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 650; flex: 1; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+  .dots i.on { background: var(--accent); }
+  main { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 12px;
+    text-align: center; cursor: pointer; font-size: 15px; font-weight: 600; }
+  .tile .em { display: block; font-size: 30px; margin-bottom: 6px; }
+  .tile:active { transform: scale(.98); }
+  .place { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; cursor: pointer; }
+  .badge { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; font-weight: 800;
+    font-size: 20px; letter-spacing: .5px; flex: none; }
+  .place b { display: block; font-size: 16px; }
+  .place span { color: var(--hint); font-size: 14px; }
+  h2 { margin: 6px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--hint); font-weight: 600; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--card);
+    border: 1.5px solid var(--line); border-radius: 14px; padding: 13px 14px; cursor: pointer; }
+  .row.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .row small { color: var(--hint); font-size: 14px; white-space: nowrap; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1.5px solid var(--line);
+    font-size: 15px; cursor: pointer; min-width: 64px; text-align: center; }
+  .chip.sel { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); font-weight: 650; }
+  .chip.off { opacity: .35; text-decoration: line-through; pointer-events: none; }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .day { flex: none; width: 64px; padding: 10px 0; text-align: center; border-radius: 14px; background: var(--card);
+    border: 1.5px solid var(--line); cursor: pointer; }
+  .day small { display: block; color: var(--hint); font-size: 12px; text-transform: uppercase; }
+  .day b { font-size: 20px; }
+  .day.sel { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  .day.sel small { color: var(--accent-fg); }
+  .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .summary { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .summary .top { display: flex; gap: 14px; align-items: center; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .kv span { color: var(--hint); }
+  .kv b { text-align: right; }
+  footer { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, var(--bg) 70%, transparent); }
+  footer button { width: 100%; border: 0; border-radius: 14px; padding: 16px; font-size: 17px; font-weight: 700;
+    background: var(--accent); color: var(--accent-fg); cursor: pointer; }
+  footer button:disabled { opacity: .4; }
+  .done { text-align: center; padding: 40px 10px; color: var(--hint); }
+  .done pre { text-align: left; background: var(--card); padding: 12px; border-radius: 12px; overflow: auto; font-size: 12px; color: var(--fg); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer id="foot" hidden><button id="cta"></button></footer>
+<script>
+const DATA = {"barber": {"name": "Барбершоп", "emoji": "💈", "master_word": "Мастер", "times": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Стрижка", 25], ["Борода", 15], ["Стрижка + борода", 35]], "masters": ["Алекс", "Гио", "Давит"], "places": [{"name": "Brutal Cut", "address": "пр. Руставели, 41", "mono": "BC", "accent": "#D4A93A", "headerFg": "#16161A"}, {"name": "Old Town Barbers", "address": "ул. Барнова, 12", "mono": "OT", "accent": "#C0834A", "headerFg": "#2A1B12"}]}, "beauty": {"name": "Салон красоты", "emoji": "💇", "master_word": "Мастер", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Женская стрижка", 30], ["Окрашивание", 70], ["Укладка", 20], ["Уход для волос", 45]], "masters": ["Нино", "Мариам", "Тамара"], "places": [{"name": "Studio Lumière", "address": "пр. Чавчавадзе, 29", "mono": "SL", "accent": "#B03A68", "headerFg": "#FFFFFF"}, {"name": "Rose Garden Beauty", "address": "ул. Костава, 55", "mono": "RG", "accent": "#D96C8E", "headerFg": "#3B1F2B"}]}, "nails": {"name": "Маникюр", "emoji": "💅", "master_word": "Мастер", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Маникюр", 20], ["Маникюр + покрытие", 30], ["Педикюр", 30], ["Наращивание", 45]], "masters": ["Софо", "Ана", "Элене"], "places": [{"name": "Nailed It", "address": "ул. Палиашвили, 9", "mono": "NI", "accent": "#A855F7", "headerFg": "#FFFFFF"}, {"name": "Glossy Nails Lab", "address": "пр. Агмашенебели, 88", "mono": "GN", "accent": "#F06595", "headerFg": "#3A0F1F"}]}, "massage": {"name": "Массаж", "emoji": "💆", "master_word": "Массажист", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], "services": [["Спина и шея, 30 мин", 25], ["Классический, 60 мин", 40], ["Спортивный, 60 мин", 45], ["Расслабляющий, 90 мин", 60]], "masters": ["Левани", "Мзия"], "places": [{"name": "Calm Hands Massage", "address": "ул. Костава, 23", "mono": "CH", "accent": "#3E8E82", "headerFg": "#FFFFFF"}, {"name": "Zen Point Spa", "address": "пр. Руставели, 76", "mono": "ZP", "accent": "#5FA8A0", "headerFg": "#22313A"}]}, "tattoo": {"name": "Тату-студия", "emoji": "🎨", "master_word": "Мастер", "times": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], "services": [["Консультация и эскиз", 0], ["Мини-тату до 5 см", 60], ["Сеанс 3 часа", 200]], "masters": ["Зура", "Кети"], "places": [{"name": "Black Lotus Tattoo", "address": "ул. Барнова, 31", "mono": "BL", "accent": "#E63946", "headerFg": "#FFFFFF"}, {"name": "Inkwell Studio", "address": "пр. Агмашенебели, 120", "mono": "IS", "accent": "#2F5D9F", "headerFg": "#FFFFFF"}]}, "dental": {"name": "Стоматология", "emoji": "🦷", "master_word": "Врач", "times": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], "services": [["Осмотр и консультация", 20], ["Профессиональная чистка", 50], ["Лечение кариеса", 70]], "masters": ["Др. Нана", "Др. Георгий"], "places": [{"name": "DentaCare Tbilisi", "address": "пр. Чавчавадзе, 62", "mono": "DC", "accent": "#1E88E5", "headerFg": "#FFFFFF"}, {"name": "Smile Point", "address": "ул. Палиашвили, 18", "mono": "SP", "accent": "#F5A623", "headerFg": "#3B2A00"}]}, "carwash": {"name": "Автомойка", "emoji": "🚗", "master_word": "Пост", "times": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Мойка кузова", 12], ["Комплекс: кузов + салон", 25], ["Химчистка салона", 80]], "masters": ["Пост 1", "Пост 2"], "places": [{"name": "Mr. Foam", "address": "пр. Агмашенебели, 150", "mono": "MF", "accent": "#00A8E8", "headerFg": "#0E3A5C"}, {"name": "AquaShine Detailing", "address": "ул. Костава, 90", "mono": "AS", "accent": "#FFB000", "headerFg": "#101820"}]}};
+const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown" ? window.Telegram.WebApp : null;
+if (tg) {
+  try { tg.ready(); tg.expand(); } catch (e) {}
+  const t = tg.themeParams || {}, root = document.documentElement.style;
+  if (t.bg_color) root.setProperty("--bg", t.bg_color);
+  if (t.secondary_bg_color) root.setProperty("--card", t.secondary_bg_color);
+  if (t.text_color) root.setProperty("--fg", t.text_color);
+  if (t.hint_color) root.setProperty("--hint", t.hint_color);
+}
+const params = new URLSearchParams(location.search);
+const BOOKED = new Set((params.get("b") || "").split(";").filter(Boolean));
+const TZ = "Asia/Tbilisi";
+const WD = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+const STEPS = ["Направление", "Заведение", "Услуга и мастер", "Дата и время", "Проверка"];
+const S = { step: 0, niche: null, plc: null, svc: null, mst: null, day: null, tm: null };
+const $app = document.getElementById("app"), $foot = document.getElementById("foot"), $cta = document.getElementById("cta");
+
+function nowTbilisi() {
+  const d = new Date();
+  return { date: d.toLocaleDateString("en-CA", { timeZone: TZ }), time: d.toLocaleTimeString("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) };
+}
+function dayList() {
+  const base = new Date(nowTbilisi().date + "T00:00:00Z"), out = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(base.getTime() + i * 86400000);
+    out.push({ iso: d.toISOString().slice(0, 10), wd: WD[d.getUTCDay()], n: d.getUTCDate() });
+  }
+  return out;
+}
+const price = p => p === 0 ? "бесплатно" : p + "$";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const N = () => DATA[S.niche], P = () => N().places[S.plc];
+
+function badge(p) { return `<div class="badge" style="background:${p.accent};color:${p.headerFg}">${esc(p.mono)}</div>`; }
+function setAccent() {
+  const root = document.documentElement.style;
+  if (S.plc !== null) { root.setProperty("--accent", P().accent); root.setProperty("--accent-fg", P().headerFg); }
+  else { root.setProperty("--accent", "#d4a93a"); root.setProperty("--accent-fg", "#16161a"); }
+}
+function isBooked(t) {
+  return BOOKED.has([S.niche + S.plc, S.day, t, N().masters[S.mst]].join("|"));
+}
+function slotOff(t) {
+  const n = nowTbilisi();
+  return isBooked(t) || (S.day === n.date && t <= n.time);
+}
+
+function render() {
+  setAccent();
+  let h = `<header>${S.step > 0 ? '<button id="back" aria-label="Назад">←</button>' : ""}<h1>${STEPS[S.step]}</h1>
+    <div class="dots">${STEPS.map((_, i) => `<i class="${i <= S.step ? "on" : ""}"></i>`).join("")}</div></header><main>`;
+  let cta = null;
+
+  if (S.step === 0) {
+    h += `<div class="grid">` + Object.entries(DATA).map(([k, n]) =>
+      `<div class="tile" data-act="niche" data-v="${k}"><span class="em">${n.emoji}</span>${esc(n.name)}</div>`).join("") + `</div>`;
+  } else if (S.step === 1) {
+    h += N().places.map((p, i) =>
+      `<div class="place" data-act="plc" data-v="${i}">${badge(p)}<div><b>${esc(p.name)}</b><span>${esc(p.address)}</span></div></div>`).join("");
+  } else if (S.step === 2) {
+    h += `<h2>Услуга</h2>` + N().services.map((s, i) =>
+      `<div class="row ${S.svc === i ? "sel" : ""}" data-act="svc" data-v="${i}"><span>${esc(s[0])}</span><small>${price(s[1])}</small></div>`).join("");
+    h += `<h2>${esc(N().master_word)}</h2><div class="chips">` + N().masters.map((m, i) =>
+      `<div class="chip ${S.mst === i ? "sel" : ""}" data-act="mst" data-v="${i}">${esc(m)}</div>`).join("") + `</div>`;
+    cta = { text: "Далее", ok: S.svc !== null && S.mst !== null };
+  } else if (S.step === 3) {
+    h += `<h2>День</h2><div class="days">` + dayList().map(d =>
+      `<div class="day ${S.day === d.iso ? "sel" : ""}" data-act="day" data-v="${d.iso}"><small>${d.wd}</small><b>${d.n}</b></div>`).join("") + `</div>`;
+    if (S.day) {
+      const free = N().times.filter(t => !slotOff(t)).length;
+      h += `<h2>Время</h2><div class="times">` + N().times.map(t =>
+        `<div class="chip ${S.tm === t ? "sel" : ""} ${slotOff(t) ? "off" : ""}" data-act="tm" data-v="${t}">${t}</div>`).join("") + `</div>`;
+      if (!free) h += `<div class="done">На этот день всё занято. Выбери другой.</div>`;
+    }
+    cta = { text: "Далее", ok: S.day !== null && S.tm !== null };
+  } else if (S.step === 4) {
+    const p = P(), sv = N().services[S.svc];
+    h += `<div class="summary"><div class="top">${badge(p)}<div><b>${esc(p.name)}</b><br><span style="color:var(--hint)">${esc(p.address)}</span></div></div>
+      <div class="kv"><span>Услуга</span><b>${esc(sv[0])}</b></div>
+      <div class="kv"><span>${esc(N().master_word)}</span><b>${esc(N().masters[S.mst])}</b></div>
+      <div class="kv"><span>Дата и время</span><b>${S.day.split("-").reverse().join(".")} в ${S.tm}</b></div>
+      <div class="kv"><span>Стоимость</span><b>${price(sv[1])}</b></div></div>`;
+    cta = { text: "Записаться", ok: true };
+  }
+  h += `</main>`;
+  $app.innerHTML = h;
+  if (cta) { $foot.hidden = false; $cta.textContent = cta.text; $cta.disabled = !cta.ok; } else { $foot.hidden = true; }
+  const b = document.getElementById("back");
+  if (b) b.onclick = goBack;
+  if (tg && tg.BackButton) { try { S.step > 0 ? tg.BackButton.show() : tg.BackButton.hide(); } catch (e) {} }
+  window.scrollTo(0, 0);
+}
+function goBack() { if (S.step > 0) { S.step--; render(); } }
+if (tg && tg.BackButton) { try { tg.BackButton.onClick(goBack); } catch (e) {} }
+
+$app.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const v = el.dataset.v;
+  switch (el.dataset.act) {
+    case "niche": S.niche = v; S.plc = S.svc = S.mst = S.day = S.tm = null; S.step = 1; break;
+    case "plc": S.plc = +v; S.svc = S.mst = S.day = S.tm = null; S.step = 2; break;
+    case "svc": S.svc = +v; break;
+    case "mst": S.mst = +v; S.tm = null; break;
+    case "day": S.day = v; S.tm = null; break;
+    case "tm": S.tm = v; break;
+  }
+  render();
+});
+$cta.addEventListener("click", () => {
+  if (S.step < 4) { S.step++; render(); return; }
+  const payload = JSON.stringify({ niche: S.niche, plc: S.plc, svc: S.svc, mst: S.mst, day: S.day, tm: S.tm });
+  if (tg) { tg.sendData(payload); }
+  else { $foot.hidden = true; $app.innerHTML = `<div class="done"><b style="color:var(--fg)">Демо-режим вне Telegram</b><p>В Telegram эти данные уйдут боту:</p><pre>${esc(payload)}</pre></div>`; window.__sent = payload; }
+});
+render();
+</script>
+</body>
+</html>

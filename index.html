@@ -98,7 +98,7 @@
 <div id="app"></div>
 <footer id="foot"><div class="cta-wrap" id="ctawrap"><button id="cta"></button></div><div class="langbar" id="langbar"><button data-lang="ru"><svg class="fl" viewBox="0 0 30 20"><use href="#f-ru"/></svg> RU</button><button data-lang="en"><svg class="fl" viewBox="0 0 30 20"><use href="#f-us"/></svg><span class="sl">/</span><svg class="fl" viewBox="0 0 30 20"><use href="#f-uk"/></svg> EN</button><button data-lang="ka"><svg class="fl" viewBox="0 0 30 20"><use href="#f-ge"/></svg> KA</button></div></footer>
 <script>
-const DATA = {"barber": {"name": "Барбершоп", "emoji": "💈", "master_word": "Мастер", "times": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Стрижка", 25], ["Борода", 15], ["Стрижка + борода", 35]], "masters": ["Алекс", "Гио", "Давит"], "name_i18n": {"en": "Barbershop", "ka": "ბარბერშოპი"}, "masters_i18n": {"en": ["Alex", "Gio", "Davit"], "ka": ["ალექსი", "გიო", "დავითი"]}, "master_word_i18n": {"en": "Barber", "ka": "ოსტატი"}, "services_i18n": {"en": ["Haircut", "Beard", "Haircut + beard"], "ka": ["თმის შეჭრა", "წვერი", "თმა + წვერი"]}, "off_days": [6], "breaks": ["14:00"], "master_rules": {"Гио": {"off": [0]}, "Давит": {"from": "14:00"}}, "places": [{"name": "Brutal Cut", "address": "пр. Руставели, 41", "address_i18n": {"en": "41 Rustaveli Ave", "ka": "რუსთაველის გამზ. 41"}, "mono": "BC", "accent": "#D4A93A", "headerFg": "#16161A"}, {"name": "Old Town Barbers", "address": "ул. Барнова, 12", "address_i18n": {"en": "12 Barnovi St", "ka": "ბარნოვის ქ. 12"}, "mono": "OT", "accent": "#C0834A", "headerFg": "#2A1B12"}]}, "beauty": {"name": "Салон красоты", "emoji": "💇", "master_word": "Мастер", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Женская стрижка", 30], ["Окрашивание", 70], ["Укладка", 20], ["Уход для волос", 45]], "masters": ["Нино", "Мариам", "Тамара"], "name_i18n": {"en": "Beauty salon", "ka": "სილამაზის სალონი"}, "masters_i18n": {"en": ["Nino", "Mariam", "Tamara"], "ka": ["ნინო", "მარიამი", "თამარა"]}, "master_word_i18n": {"en": "Stylist", "ka": "ოსტატი"}, "services_i18n": {"en": ["Women's haircut", "Hair coloring", "Styling", "Hair care"], "ka": ["ქალის თმის შეჭრა", "თმის შეღებვა", "ვარცხნილობა", "თმის მოვლა"]}, "off_days": [6], "breaks": ["13:00"], "master_rules": {"Нино": {"off": [2]}, "Мариам": {"to": "16:00"}}, "places": [{"name": "Studio Lumière", "address": "пр. Чавчавадзе, 29", "address_i18n": {"en": "29 Chavchavadze Ave", "ka": "ჭავჭავაძის გამზ. 29"}, "mono": "SL", "accent": "#B03A68", "headerFg": "#FFFFFF"}, {"name": "Rose Garden Beauty", "address": "ул. Костава, 55", "address_i18n": {"en": "55 Kostava St", "ka": "კოსტავას ქ. 55"}, "mono": "RG", "accent": "#D96C8E", "headerFg": "#3B1F2B"}]}, "nails": {"name": "Маникюр", "emoji": "💅", "master_word": "Мастер", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Маникюр", 20], ["Маникюр + покрытие", 30], ["Педикюр", 30], ["Наращивание", 45]], "masters": ["Софо", "Ана", "Элене"], "name_i18n": {"en": "Manicure", "ka": "მანიკური"}, "masters_i18n": {"en": ["Sopho", "Ana", "Elene"], "ka": ["სოფო", "ანა", "ელენე"]}, "master_word_i18n": {"en": "Nail artist", "ka": "ოსტატი"}, "services_i18n": {"en": ["Manicure", "Manicure + gel polish", "Pedicure", "Extensions"], "ka": ["მანიკური", "მანიკური + გელ-ლაქი", "პედიკური", "ფრჩხილების აგება"]}, "off_days": [6], "breaks": ["14:00"], "master_rules": {"Софо": {"off": [5]}, "Элене": {"from": "12:00"}}, "places": [{"name": "Nailed It", "address": "ул. Палиашвили, 9", "address_i18n": {"en": "9 Paliashvili St", "ka": "ფალიაშვილის ქ. 9"}, "mono": "NI", "accent": "#A855F7", "headerFg": "#FFFFFF"}, {"name": "Glossy Nails Lab", "address": "пр. Агмашенебели, 88", "address_i18n": {"en": "88 Aghmashenebeli Ave", "ka": "აღმაშენებლის გამზ. 88"}, "mono": "GN", "accent": "#F06595", "headerFg": "#3A0F1F"}]}, "massage": {"name": "Массаж", "emoji": "💆", "master_word": "Массажист", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], "services": [["Спина и шея, 30 мин", 25], ["Классический, 60 мин", 40], ["Спортивный, 60 мин", 45], ["Расслабляющий, 90 мин", 60]], "masters": ["Левани", "Мзия"], "name_i18n": {"en": "Massage", "ka": "მასაჟი"}, "masters_i18n": {"en": ["Levani", "Mzia"], "ka": ["ლევანი", "მზია"]}, "master_word_i18n": {"en": "Therapist", "ka": "მასაჟისტი"}, "services_i18n": {"en": ["Back and neck, 30 min", "Classic, 60 min", "Sports, 60 min", "Relaxing, 90 min"], "ka": ["ზურგი და კისერი, 30 წთ", "კლასიკური, 60 წთ", "სპორტული, 60 წთ", "მოდუნების, 90 წთ"]}, "off_days": [], "breaks": ["14:00"], "master_rules": {"Левани": {"off": [1, 6]}, "Мзия": {"from": "12:00"}}, "places": [{"name": "Calm Hands Massage", "address": "ул. Костава, 23", "address_i18n": {"en": "23 Kostava St", "ka": "კოსტავას ქ. 23"}, "mono": "CH", "accent": "#3E8E82", "headerFg": "#FFFFFF"}, {"name": "Zen Point Spa", "address": "пр. Руставели, 76", "address_i18n": {"en": "76 Rustaveli Ave", "ka": "რუსთაველის გამზ. 76"}, "mono": "ZP", "accent": "#5FA8A0", "headerFg": "#22313A"}]}, "tattoo": {"name": "Тату-студия", "emoji": "🎨", "master_word": "Мастер", "times": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], "services": [["Консультация и эскиз", 0], ["Мини-тату до 5 см", 60], ["Сеанс 3 часа", 200]], "masters": ["Зура", "Кети"], "name_i18n": {"en": "Tattoo studio", "ka": "ტატუს სტუდია"}, "masters_i18n": {"en": ["Zura", "Keti"], "ka": ["ზურა", "ქეთი"]}, "master_word_i18n": {"en": "Artist", "ka": "ოსტატი"}, "services_i18n": {"en": ["Consultation and sketch", "Mini tattoo up to 5 cm", "3-hour session"], "ka": ["კონსულტაცია და ესკიზი", "მინი ტატუ 5 სმ-მდე", "3-საათიანი სეანსი"]}, "off_days": [0, 6], "breaks": ["15:00"], "master_rules": {"Кети": {"off": [4]}}, "places": [{"name": "Black Lotus Tattoo", "address": "ул. Барнова, 31", "address_i18n": {"en": "31 Barnovi St", "ka": "ბარნოვის ქ. 31"}, "mono": "BL", "accent": "#E63946", "headerFg": "#FFFFFF"}, {"name": "Inkwell Studio", "address": "пр. Агмашенебели, 120", "address_i18n": {"en": "120 Aghmashenebeli Ave", "ka": "აღმაშენებლის გამზ. 120"}, "mono": "IS", "accent": "#2F5D9F", "headerFg": "#FFFFFF"}]}, "dental": {"name": "Стоматология", "emoji": "🦷", "master_word": "Врач", "times": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], "services": [["Осмотр и консультация", 20], ["Профессиональная чистка", 50], ["Лечение кариеса", 70]], "masters": ["Др. Нана", "Др. Георгий"], "name_i18n": {"en": "Dentistry", "ka": "სტომატოლოგია"}, "masters_i18n": {"en": ["Dr. Nana", "Dr. Giorgi"], "ka": ["ექიმი ნანა", "ექიმი გიორგი"]}, "master_word_i18n": {"en": "Doctor", "ka": "ექიმი"}, "services_i18n": {"en": ["Checkup and consultation", "Professional cleaning", "Cavity treatment"], "ka": ["დათვალიერება და კონსულტაცია", "პროფესიული წმენდა", "კარიესის მკურნალობა"]}, "off_days": [5, 6], "breaks": ["13:00"], "master_rules": {"Др. Нана": {"to": "14:00"}, "Др. Георгий": {"off": [2]}}, "places": [{"name": "DentaCare Tbilisi", "address": "пр. Чавчавадзе, 62", "address_i18n": {"en": "62 Chavchavadze Ave", "ka": "ჭავჭავაძის გამზ. 62"}, "mono": "DC", "accent": "#1E88E5", "headerFg": "#FFFFFF"}, {"name": "Smile Point", "address": "ул. Палиашвили, 18", "address_i18n": {"en": "18 Paliashvili St", "ka": "ფალიაშვილის ქ. 18"}, "mono": "SP", "accent": "#F5A623", "headerFg": "#3B2A00"}]}, "carwash": {"name": "Автомойка", "emoji": "🚗", "master_word": "Пост", "times": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "services": [["Мойка кузова", 12], ["Комплекс: кузов + салон", 25], ["Химчистка салона", 80]], "masters": ["Пост 1", "Пост 2"], "name_i18n": {"en": "Car wash", "ka": "ავტოსამრეცხაო"}, "masters_i18n": {"en": ["Bay 1", "Bay 2"], "ka": ["პოსტი 1", "პოსტი 2"]}, "master_word_i18n": {"en": "Bay", "ka": "პოსტი"}, "services_i18n": {"en": ["Exterior wash", "Full: exterior + interior", "Interior deep cleaning"], "ka": ["ძარის რეცხვა", "კომპლექსი: ძარა + სალონი", "სალონის ქიმწმენდა"]}, "off_days": [], "breaks": [], "master_rules": {"Пост 2": {"off": [6]}}, "places": [{"name": "Mr. Foam", "address": "пр. Агмашенебели, 150", "address_i18n": {"en": "150 Aghmashenebeli Ave", "ka": "აღმაშენებლის გამზ. 150"}, "mono": "MF", "accent": "#00A8E8", "headerFg": "#0E3A5C"}, {"name": "AquaShine Detailing", "address": "ул. Костава, 90", "address_i18n": {"en": "90 Kostava St", "ka": "კოსტავას ქ. 90"}, "mono": "AS", "accent": "#FFB000", "headerFg": "#101820"}]}};
+const DATA = {"barber": {"name": "Барбершоп", "emoji": "💈", "master_word": "Мастер", "times": ["11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "durations": [60, 30, 90], "scheds": [{"weekly": {"0": [[660, 1140]], "1": [[660, 1140]], "2": [[660, 1140]], "3": [[660, 1140]], "4": [[660, 1140]], "5": [[660, 1140]], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}, {"weekly": {"0": [], "1": [[660, 1140]], "2": [[660, 1140]], "3": [[660, 1140]], "4": [[660, 1140]], "5": [[660, 1140]], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}, {"weekly": {"0": [[840, 1140]], "1": [[840, 1140]], "2": [[840, 1140]], "3": [[840, 1140]], "4": [[840, 1140]], "5": [[840, 1140]], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}], "services": [["Стрижка", 25], ["Борода", 15], ["Стрижка + борода", 35]], "masters": ["Алекс", "Гио", "Давит"], "name_i18n": {"en": "Barbershop", "ka": "ბარბერშოპი"}, "masters_i18n": {"en": ["Alex", "Gio", "Davit"], "ka": ["ალექსი", "გიო", "დავითი"]}, "master_word_i18n": {"en": "Barber", "ka": "ოსტატი"}, "services_i18n": {"en": ["Haircut", "Beard", "Haircut + beard"], "ka": ["თმის შეჭრა", "წვერი", "თმა + წვერი"]}, "off_days": [6], "breaks": ["14:00"], "master_rules": {"Гио": {"off": [0]}, "Давит": {"from": "14:00"}}, "places": [{"name": "Brutal Cut", "address": "пр. Руставели, 41", "address_i18n": {"en": "41 Rustaveli Ave", "ka": "რუსთაველის გამზ. 41"}, "mono": "BC", "accent": "#D4A93A", "headerFg": "#16161A"}, {"name": "Old Town Barbers", "address": "ул. Барнова, 12", "address_i18n": {"en": "12 Barnovi St", "ka": "ბარნოვის ქ. 12"}, "mono": "OT", "accent": "#C0834A", "headerFg": "#2A1B12"}]}, "beauty": {"name": "Салон красоты", "emoji": "💇", "master_word": "Мастер", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "durations": [60, 120, 30, 60], "scheds": [{"weekly": {"0": [[600, 1140]], "1": [[600, 1140]], "2": [], "3": [[600, 1140]], "4": [[600, 1140]], "5": [[600, 1140]], "6": []}, "breaks": [[780, 840]], "days": {}, "closed": {}}, {"weekly": {"0": [[600, 1020]], "1": [[600, 1020]], "2": [[600, 1020]], "3": [[600, 1020]], "4": [[600, 1020]], "5": [[600, 1020]], "6": []}, "breaks": [[780, 840]], "days": {}, "closed": {}}, {"weekly": {"0": [[600, 1140]], "1": [[600, 1140]], "2": [[600, 1140]], "3": [[600, 1140]], "4": [[600, 1140]], "5": [[600, 1140]], "6": []}, "breaks": [[780, 840]], "days": {}, "closed": {}}], "services": [["Женская стрижка", 30], ["Окрашивание", 70], ["Укладка", 20], ["Уход для волос", 45]], "masters": ["Нино", "Мариам", "Тамара"], "name_i18n": {"en": "Beauty salon", "ka": "სილამაზის სალონი"}, "masters_i18n": {"en": ["Nino", "Mariam", "Tamara"], "ka": ["ნინო", "მარიამი", "თამარა"]}, "master_word_i18n": {"en": "Stylist", "ka": "ოსტატი"}, "services_i18n": {"en": ["Women's haircut", "Hair coloring", "Styling", "Hair care"], "ka": ["ქალის თმის შეჭრა", "თმის შეღებვა", "ვარცხნილობა", "თმის მოვლა"]}, "off_days": [6], "breaks": ["13:00"], "master_rules": {"Нино": {"off": [2]}, "Мариам": {"to": "16:00"}}, "places": [{"name": "Studio Lumière", "address": "пр. Чавчавадзе, 29", "address_i18n": {"en": "29 Chavchavadze Ave", "ka": "ჭავჭავაძის გამზ. 29"}, "mono": "SL", "accent": "#B03A68", "headerFg": "#FFFFFF"}, {"name": "Rose Garden Beauty", "address": "ул. Костава, 55", "address_i18n": {"en": "55 Kostava St", "ka": "კოსტავას ქ. 55"}, "mono": "RG", "accent": "#D96C8E", "headerFg": "#3B1F2B"}]}, "nails": {"name": "Маникюр", "emoji": "💅", "master_word": "Мастер", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "durations": [60, 90, 90, 120], "scheds": [{"weekly": {"0": [[600, 1140]], "1": [[600, 1140]], "2": [[600, 1140]], "3": [[600, 1140]], "4": [[600, 1140]], "5": [], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}, {"weekly": {"0": [[600, 1140]], "1": [[600, 1140]], "2": [[600, 1140]], "3": [[600, 1140]], "4": [[600, 1140]], "5": [[600, 1140]], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}, {"weekly": {"0": [[720, 1140]], "1": [[720, 1140]], "2": [[720, 1140]], "3": [[720, 1140]], "4": [[720, 1140]], "5": [[720, 1140]], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}], "services": [["Маникюр", 20], ["Маникюр + покрытие", 30], ["Педикюр", 30], ["Наращивание", 45]], "masters": ["Софо", "Ана", "Элене"], "name_i18n": {"en": "Manicure", "ka": "მანიკური"}, "masters_i18n": {"en": ["Sopho", "Ana", "Elene"], "ka": ["სოფო", "ანა", "ელენე"]}, "master_word_i18n": {"en": "Nail artist", "ka": "ოსტატი"}, "services_i18n": {"en": ["Manicure", "Manicure + gel polish", "Pedicure", "Extensions"], "ka": ["მანიკური", "მანიკური + გელ-ლაქი", "პედიკური", "ფრჩხილების აგება"]}, "off_days": [6], "breaks": ["14:00"], "master_rules": {"Софо": {"off": [5]}, "Элене": {"from": "12:00"}}, "places": [{"name": "Nailed It", "address": "ул. Палиашвили, 9", "address_i18n": {"en": "9 Paliashvili St", "ka": "ფალიაშვილის ქ. 9"}, "mono": "NI", "accent": "#A855F7", "headerFg": "#FFFFFF"}, {"name": "Glossy Nails Lab", "address": "пр. Агмашенебели, 88", "address_i18n": {"en": "88 Aghmashenebeli Ave", "ka": "აღმაშენებლის გამზ. 88"}, "mono": "GN", "accent": "#F06595", "headerFg": "#3A0F1F"}]}, "massage": {"name": "Массаж", "emoji": "💆", "master_word": "Массажист", "times": ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], "durations": [30, 60, 60, 90], "scheds": [{"weekly": {"0": [[600, 1200]], "1": [], "2": [[600, 1200]], "3": [[600, 1200]], "4": [[600, 1200]], "5": [[600, 1200]], "6": []}, "breaks": [[840, 900]], "days": {}, "closed": {}}, {"weekly": {"0": [[720, 1200]], "1": [[720, 1200]], "2": [[720, 1200]], "3": [[720, 1200]], "4": [[720, 1200]], "5": [[720, 1200]], "6": [[720, 1200]]}, "breaks": [[840, 900]], "days": {}, "closed": {}}], "services": [["Спина и шея, 30 мин", 25], ["Классический, 60 мин", 40], ["Спортивный, 60 мин", 45], ["Расслабляющий, 90 мин", 60]], "masters": ["Левани", "Мзия"], "name_i18n": {"en": "Massage", "ka": "მასაჟი"}, "masters_i18n": {"en": ["Levani", "Mzia"], "ka": ["ლევანი", "მზია"]}, "master_word_i18n": {"en": "Therapist", "ka": "მასაჟისტი"}, "services_i18n": {"en": ["Back and neck, 30 min", "Classic, 60 min", "Sports, 60 min", "Relaxing, 90 min"], "ka": ["ზურგი და კისერი, 30 წთ", "კლასიკური, 60 წთ", "სპორტული, 60 წთ", "მოდუნების, 90 წთ"]}, "off_days": [], "breaks": ["14:00"], "master_rules": {"Левани": {"off": [1, 6]}, "Мзия": {"from": "12:00"}}, "places": [{"name": "Calm Hands Massage", "address": "ул. Костава, 23", "address_i18n": {"en": "23 Kostava St", "ka": "კოსტავას ქ. 23"}, "mono": "CH", "accent": "#3E8E82", "headerFg": "#FFFFFF"}, {"name": "Zen Point Spa", "address": "пр. Руставели, 76", "address_i18n": {"en": "76 Rustaveli Ave", "ka": "რუსთაველის გამზ. 76"}, "mono": "ZP", "accent": "#5FA8A0", "headerFg": "#22313A"}]}, "tattoo": {"name": "Тату-студия", "emoji": "🎨", "master_word": "Мастер", "times": ["12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"], "durations": [30, 60, 180], "scheds": [{"weekly": {"0": [], "1": [[720, 1200]], "2": [[720, 1200]], "3": [[720, 1200]], "4": [[720, 1200]], "5": [[720, 1200]], "6": []}, "breaks": [[900, 960]], "days": {}, "closed": {}}, {"weekly": {"0": [], "1": [[720, 1200]], "2": [[720, 1200]], "3": [[720, 1200]], "4": [], "5": [[720, 1200]], "6": []}, "breaks": [[900, 960]], "days": {}, "closed": {}}], "services": [["Консультация и эскиз", 0], ["Мини-тату до 5 см", 60], ["Сеанс 3 часа", 200]], "masters": ["Зура", "Кети"], "name_i18n": {"en": "Tattoo studio", "ka": "ტატუს სტუდია"}, "masters_i18n": {"en": ["Zura", "Keti"], "ka": ["ზურა", "ქეთი"]}, "master_word_i18n": {"en": "Artist", "ka": "ოსტატი"}, "services_i18n": {"en": ["Consultation and sketch", "Mini tattoo up to 5 cm", "3-hour session"], "ka": ["კონსულტაცია და ესკიზი", "მინი ტატუ 5 სმ-მდე", "3-საათიანი სეანსი"]}, "off_days": [0, 6], "breaks": ["15:00"], "master_rules": {"Кети": {"off": [4]}}, "places": [{"name": "Black Lotus Tattoo", "address": "ул. Барнова, 31", "address_i18n": {"en": "31 Barnovi St", "ka": "ბარნოვის ქ. 31"}, "mono": "BL", "accent": "#E63946", "headerFg": "#FFFFFF"}, {"name": "Inkwell Studio", "address": "пр. Агмашенебели, 120", "address_i18n": {"en": "120 Aghmashenebeli Ave", "ka": "აღმაშენებლის გამზ. 120"}, "mono": "IS", "accent": "#2F5D9F", "headerFg": "#FFFFFF"}]}, "dental": {"name": "Стоматология", "emoji": "🦷", "master_word": "Врач", "times": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], "durations": [30, 60, 60], "scheds": [{"weekly": {"0": [[540, 900]], "1": [[540, 900]], "2": [[540, 900]], "3": [[540, 900]], "4": [[540, 900]], "5": [], "6": []}, "breaks": [[780, 840]], "days": {}, "closed": {}}, {"weekly": {"0": [[540, 1080]], "1": [[540, 1080]], "2": [], "3": [[540, 1080]], "4": [[540, 1080]], "5": [], "6": []}, "breaks": [[780, 840]], "days": {}, "closed": {}}], "services": [["Осмотр и консультация", 20], ["Профессиональная чистка", 50], ["Лечение кариеса", 70]], "masters": ["Др. Нана", "Др. Георгий"], "name_i18n": {"en": "Dentistry", "ka": "სტომატოლოგია"}, "masters_i18n": {"en": ["Dr. Nana", "Dr. Giorgi"], "ka": ["ექიმი ნანა", "ექიმი გიორგი"]}, "master_word_i18n": {"en": "Doctor", "ka": "ექიმი"}, "services_i18n": {"en": ["Checkup and consultation", "Professional cleaning", "Cavity treatment"], "ka": ["დათვალიერება და კონსულტაცია", "პროფესიული წმენდა", "კარიესის მკურნალობა"]}, "off_days": [5, 6], "breaks": ["13:00"], "master_rules": {"Др. Нана": {"to": "14:00"}, "Др. Георгий": {"off": [2]}}, "places": [{"name": "DentaCare Tbilisi", "address": "пр. Чавчавадзе, 62", "address_i18n": {"en": "62 Chavchavadze Ave", "ka": "ჭავჭავაძის გამზ. 62"}, "mono": "DC", "accent": "#1E88E5", "headerFg": "#FFFFFF"}, {"name": "Smile Point", "address": "ул. Палиашвили, 18", "address_i18n": {"en": "18 Paliashvili St", "ka": "ფალიაშვილის ქ. 18"}, "mono": "SP", "accent": "#F5A623", "headerFg": "#3B2A00"}]}, "carwash": {"name": "Автомойка", "emoji": "🚗", "master_word": "Пост", "times": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"], "durations": [30, 60, 120], "scheds": [{"weekly": {"0": [[540, 1140]], "1": [[540, 1140]], "2": [[540, 1140]], "3": [[540, 1140]], "4": [[540, 1140]], "5": [[540, 1140]], "6": [[540, 1140]]}, "breaks": [], "days": {}, "closed": {}}, {"weekly": {"0": [[540, 1140]], "1": [[540, 1140]], "2": [[540, 1140]], "3": [[540, 1140]], "4": [[540, 1140]], "5": [[540, 1140]], "6": []}, "breaks": [], "days": {}, "closed": {}}], "services": [["Мойка кузова", 12], ["Комплекс: кузов + салон", 25], ["Химчистка салона", 80]], "masters": ["Пост 1", "Пост 2"], "name_i18n": {"en": "Car wash", "ka": "ავტოსამრეცხაო"}, "masters_i18n": {"en": ["Bay 1", "Bay 2"], "ka": ["პოსტი 1", "პოსტი 2"]}, "master_word_i18n": {"en": "Bay", "ka": "პოსტი"}, "services_i18n": {"en": ["Exterior wash", "Full: exterior + interior", "Interior deep cleaning"], "ka": ["ძარის რეცხვა", "კომპლექსი: ძარა + სალონი", "სალონის ქიმწმენდა"]}, "off_days": [], "breaks": [], "master_rules": {"Пост 2": {"off": [6]}}, "places": [{"name": "Mr. Foam", "address": "пр. Агмашенебели, 150", "address_i18n": {"en": "150 Aghmashenebeli Ave", "ka": "აღმაშენებლის გამზ. 150"}, "mono": "MF", "accent": "#00A8E8", "headerFg": "#0E3A5C"}, {"name": "AquaShine Detailing", "address": "ул. Костава, 90", "address_i18n": {"en": "90 Kostava St", "ka": "კოსტავას ქ. 90"}, "mono": "AS", "accent": "#FFB000", "headerFg": "#101820"}]}};
 const tg = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.platform && window.Telegram.WebApp.platform !== "unknown" ? window.Telegram.WebApp : null;
 if (tg) {
   try { tg.ready(); tg.expand(); } catch (e) {}
@@ -116,19 +116,19 @@ const UI = {
     service: "Услуга", phone: "Телефон", phone_hint: "Заведение свяжется с тобой, если что-то изменится.", day: "День", time: "Время",
     when: "Когда", now: "Сейчас", dt: "Дата и время", cost: "Стоимость", free: "бесплатно", noslots: "В этот день нет свободного времени.",
     move: "🔁 Перенести", cancel: "Отменить", yes_cancel: "Да, отменить", no: "Нет", back: "Назад",
-    flags: { n: "Ждёт подтверждения", c: "Подтверждена", m: "Перенесена, ждёт подтверждения" } },
+    min: "мин", flags: { n: "Ждёт подтверждения", c: "Подтверждена", m: "Перенесена, ждёт подтверждения" } },
   en: { steps: ["Category", "Venue", "Service and specialist", "Date and time", "Review"], wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     next: "Next", book: "Book", move_cta: "Reschedule", move_title: "Reschedule booking", my: "My bookings", none: "No upcoming bookings.",
     service: "Service", phone: "Phone", phone_hint: "The venue will contact you if anything changes.", day: "Day", time: "Time",
     when: "When", now: "Currently", dt: "Date and time", cost: "Price", free: "free", noslots: "No free times on this day.",
     move: "🔁 Reschedule", cancel: "Cancel", yes_cancel: "Yes, cancel", no: "No", back: "Back",
-    flags: { n: "Awaiting confirmation", c: "Confirmed", m: "Rescheduled, awaiting confirmation" } },
+    min: "min", flags: { n: "Awaiting confirmation", c: "Confirmed", m: "Rescheduled, awaiting confirmation" } },
   ka: { steps: ["მიმართულება", "დაწესებულება", "სერვისი და ოსტატი", "თარიღი და დრო", "შემოწმება"], wd: ["კვი", "ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ"],
     next: "შემდეგი", book: "ჩაწერა", move_cta: "გადატანა", move_title: "ჩანაწერის გადატანა", my: "ჩემი ჩანაწერები", none: "მომავალი ჩანაწერები არ არის.",
     service: "სერვისი", phone: "ტელეფონი", phone_hint: "თუ რამე შეიცვლება, დაწესებულება დაგიკავშირდება.", day: "დღე", time: "დრო",
     when: "როდის", now: "ახლა", dt: "თარიღი და დრო", cost: "ფასი", free: "უფასო", noslots: "ამ დღეს თავისუფალი დრო არ არის.",
     move: "🔁 გადატანა", cancel: "გაუქმება", yes_cancel: "დიახ, გაუქმება", no: "არა", back: "უკან",
-    flags: { n: "დასადასტურებელია", c: "დადასტურებულია", m: "გადატანილია, დასადასტურებელია" } },
+    min: "წთ", flags: { n: "დასადასტურებელია", c: "დადასტურებულია", m: "გადატანილია, დასადასტურებელია" } },
 };
 const BOT_LANG = (params.get("l") || "").slice(0, 2);
 let LANG = BOT_LANG;
@@ -149,20 +149,35 @@ const mname = (n, i) => LANG === "ru" ? n.masters[i] : n.masters_i18n[LANG][i];
 const paddr = p => LANG === "ru" ? p.address : (p.address_i18n[LANG] || p.address);
 const sname = (n, i) => LANG === "ru" ? n.services[i][0] : n.services_i18n[LANG][i];
 const ymd2iso = s => "20" + s.slice(0, 2) + "-" + s.slice(2, 4) + "-" + s.slice(4, 6);
-// занятые слоты: "заведение.мастер.ггммдд.номер_времени"
-const BOOKED = new Set();
-(params.get("b") || "").split(";").filter(Boolean).forEach(it => {
-  const [pid, mst, ymd, ti] = it.split(".");
-  const nk = (pid || "").replace(/\d+$/, ""); if (!DATA[nk]) return;
-  const time = DATA[nk].times[+ti]; if (!time) return;
-  BOOKED.add([pid, mst, ymd2iso(ymd), time].join("|"));
+const hmm = s => +s.slice(0, 2) * 60 + +s.slice(2, 4);
+const fm = x => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(x % 60).padStart(2, "0");
+const STEP = 30;
+const parseWins = s => !s || s === "x" ? [] : s.split(",").map(p => p.split("-").map(Number));
+// графики: по умолчанию из DATA, изменённые владельцем приходят в параметре s
+const SCHED = {};
+Object.entries(DATA).forEach(([nk, n]) => n.scheds.forEach((s, i) => { SCHED[nk + "." + i] = s; }));
+(params.get("s") || "").split("~").filter(Boolean).forEach(it => {
+  const [key, weekly, breaks, days, closed] = it.split("|");
+  if (!SCHED[key]) return;
+  const w = {}; weekly.split("/").forEach((x, i) => { w[i] = parseWins(x); });
+  const mapDays = str => { const o = {}; (str || "").split(";").filter(Boolean).forEach(p => { const [d, ws] = p.split(":"); o[ymd2iso(d)] = parseWins(ws); }); return o; };
+  SCHED[key] = { weekly: w, breaks: (breaks || "").split(",").filter(Boolean).map(p => p.split("-").map(Number)), days: mapDays(days), closed: mapDays(closed) };
 });
-// записи этого клиента: "id.ниша.заведение.услуга.мастер.ггммдд.время.статус"
+// занятые интервалы: "заведение.мастер.ггммдд.ччмм.минуты"
+const BUSY = [];
+(params.get("b") || "").split(";").filter(Boolean).forEach(it => {
+  const [pid, mst, ymd, hhmm, dur] = it.split(".");
+  const nk = (pid || "").replace(/\d+$/, ""); if (!DATA[nk]) return;
+  const a = hmm(hhmm);
+  BUSY.push({ pid, mst: +mst, day: ymd2iso(ymd), a, b: a + (+dur || 60) });
+});
+// записи этого клиента: "id.ниша.заведение.услуга.мастер.ггммдд.ччмм.статус"
 const MINE = (params.get("m") || "").split(";").filter(Boolean).map(it => {
-  const [id, nk, plc, svc, mst, ymd, ti, flag] = it.split(".");
+  const [id, nk, plc, svc, mst, ymd, hhmm, flag] = it.split(".");
   if (!DATA[nk]) return null;
-  return { id, nk, plc: +plc, svc: +svc, mst: +mst, day: ymd2iso(ymd), tm: DATA[nk].times[+ti], flag };
-}).filter(x => x && x.tm);
+  const a = hmm(hhmm), dur = DATA[nk].durations[+svc] || 60;
+  return { id, nk, plc: +plc, svc: +svc, mst: +mst, day: ymd2iso(ymd), tm: fm(a), a, dur, flag };
+}).filter(Boolean);
 const PROMO = params.get("a") || "";
 let SAVED_PHONE = params.get("p") || "";
 try { if (!SAVED_PHONE) SAVED_PHONE = localStorage.getItem("phone") || ""; } catch (e) {}
@@ -178,9 +193,9 @@ function nowTbilisi() {
 }
 function dayList() {
   const base = new Date(nowTbilisi().date + "T00:00:00Z"), out = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 14; i++) {
     const d = new Date(base.getTime() + i * 86400000);
-    out.push({ iso: d.toISOString().slice(0, 10), wd: WD[d.getUTCDay()], n: d.getUTCDate() });
+    out.push({ iso: d.toISOString().slice(0, 10), wd: WD[d.getUTCDay()], n: d.getUTCDate(), m: d.getUTCMonth() + 1 });
   }
   return out;
 }
@@ -195,19 +210,39 @@ function setAccent() {
   else { root.setProperty("--accent", "#d4a93a"); root.setProperty("--accent-fg", "#16161a"); }
 }
 const wdOf = iso => (new Date(iso + "T00:00:00Z").getUTCDay() + 6) % 7; // 0 = пн
-function workTimes(nk, mst, day) {
-  const n = DATA[nk], wd = wdOf(day);
-  if (n.off_days.includes(wd)) return [];
-  const r = n.master_rules[n.masters[mst]] || {};
-  if ((r.off || []).includes(wd)) return [];
-  const lo = r.from || "00:00", hi = r.to || "23:59";
-  return n.times.filter(t => !n.breaks.includes(t) && t >= lo && t <= hi);
+const mergeW = iv => { const o = []; iv.map(x => [x[0], x[1]]).sort((p, q) => p[0] - q[0]).forEach(([a, b]) => { if (b <= a) return; if (o.length && a <= o[o.length - 1][1]) o[o.length - 1][1] = Math.max(o[o.length - 1][1], b); else o.push([a, b]); }); return o; };
+function subtractW(wins, cuts) {
+  const out = [], cs = cuts.map(x => [x[0], x[1]]).sort((p, q) => p[0] - q[0]);
+  wins.forEach(([a, b]) => { let cur = a; cs.forEach(([c, d]) => { if (d <= cur || c >= b) return; if (c > cur) out.push([cur, c]); cur = Math.max(cur, d); }); if (cur < b) out.push([cur, b]); });
+  return out;
 }
-function slotOff(nk, plc, mst, day, t) {
-  const n = nowTbilisi();
-  return BOOKED.has([nk + plc, mst, day, t].join("|")) || (day === n.date && t <= n.time);
+function dayWindows(nk, mst, day) {
+  const s = SCHED[nk + "." + mst];
+  const w = Object.prototype.hasOwnProperty.call(s.days, day) ? s.days[day] : s.weekly[wdOf(day)];
+  return subtractW(mergeW(w), (s.breaks || []).concat((s.closed || {})[day] || []));
 }
-const freeCount = (nk, plc, mst, day) => workTimes(nk, mst, day).filter(t => !slotOff(nk, plc, mst, day, t)).length;
+function startsOf(wins, dur, busy) {
+  const out = [];
+  wins.forEach(([a, b]) => { for (let t = Math.ceil(a / STEP) * STEP; t + dur <= b; t += STEP) if (busy.every(([x, y]) => t + dur <= x || t >= y)) out.push(t); });
+  return out;
+}
+// занятое время мастера в заведении; при переносе собственная запись не считается занятой
+function busyFor(nk, plc, mst, day) {
+  const own = S.mv, pid = nk + plc; let skipped = false, out = [];
+  BUSY.forEach(x => {
+    if (x.pid !== pid || x.mst !== mst || x.day !== day) return;
+    if (own && !skipped && own.nk === nk && own.plc === plc && own.mst === mst && own.day === day && own.a === x.a && own.dur === x.b - x.a) { skipped = true; return; }
+    out.push([x.a, x.b]);
+  });
+  return out;
+}
+function freeTimes(nk, plc, mst, svc, day) {
+  const n = nowTbilisi(), dur = DATA[nk].durations[svc];
+  return startsOf(dayWindows(nk, mst, day), dur, busyFor(nk, plc, mst, day)).filter(m => day > n.date || (day === n.date && fm(m) > n.time));
+}
+const freeCount = (nk, plc, mst, svc, day) => freeTimes(nk, plc, mst, svc, day).length;
+const endTm = (tm, dur) => fm(hmm(tm.replace(":", "")) + dur);
+const rng = (tm, dur) => tm + "–" + endTm(tm, dur);
 const phoneOk = s => { const d = (s || "").replace(/\D/g, ""); return d.length >= 8 && d.length <= 15; };
 const fmtDay = iso => { const [y, m, d] = iso.split("-"); return d + "." + m + " (" + WD[(wdOf(iso) + 1) % 7] + ")"; };
 function send(payload) {
@@ -230,7 +265,7 @@ function renderMy() {
     return `<div class="bk"><div class="top">${badge(p)}<div><b>${esc(p.name)}</b><br><span style="color:var(--hint)">${esc(paddr(p))}</span></div></div>
       <div class="kv"><span>${U.service}</span><b>${esc(sname(n, b.svc))}</b></div>
       <div class="kv"><span>${esc(mword(n))}</span><b>${esc(mname(n, b.mst))}</b></div>
-      <div class="kv"><span>${U.when}</span><b>${fmtDay(b.day)}, ${b.tm}</b></div>
+      <div class="kv"><span>${U.when}</span><b>${fmtDay(b.day)}, ${rng(b.tm, b.dur)}</b></div>
       <div class="st">${U.flags[b.flag] || ""}</div>
       ${ask ? `<div class="btns"><button class="solid" data-act="cancel-yes" data-v="${b.id}">${U.yes_cancel}</button><button data-act="cancel-no" data-v="${b.id}">${U.no}</button></div>`
             : `<div class="btns"><button data-act="move" data-v="${b.id}">${U.move}</button><button class="danger" data-act="cancel" data-v="${b.id}">${U.cancel}</button></div>`}
@@ -248,6 +283,7 @@ function render() {
   if (S.view === "my") return renderMy();
   const moving = !!S.mv;
   let h = moving ? header(U.move_title, true, false) : header(STEPS[S.step], S.step > 0, true);
+  if (moving && S.step === 2) h += `<div class="summary"><div class="kv" style="border:0;padding:0"><span>${U.now}</span><b>${fmtDay(S.mv.day)}, ${rng(S.mv.tm, S.mv.dur)}</b></div></div>`;
   let cta = null;
 
   if (S.step === 0) {
@@ -260,25 +296,25 @@ function render() {
       `<div class="place" data-act="plc" data-v="${i}">${badge(p)}<div><b>${esc(p.name)}</b><span>${esc(paddr(p))}</span></div></div>`).join("");
   } else if (S.step === 2) {
     h += `<h2>${U.service}</h2>` + N().services.map((s, i) =>
-      `<div class="row ${S.svc === i ? "sel" : ""}" data-act="svc" data-v="${i}"><span>${esc(sname(N(), i))}</span><small>${price(s[1])}</small></div>`).join("");
-    h += `<h2>${U.phone}</h2><input id="phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995 555 12 34 56" value="${esc(S.phone)}">
+      `<div class="row ${S.svc === i ? "sel" : ""}" data-act="svc" data-v="${i}"><span>${esc(sname(N(), i))}</span><small>${N().durations[i]} ${U.min} · ${price(s[1])}</small></div>`).join("");
+    if (!moving) h += `<h2>${U.phone}</h2><input id="phone" class="field" type="tel" inputmode="tel" autocomplete="tel" placeholder="+995 555 12 34 56" value="${esc(S.phone)}">
       <div class="hintline">${U.phone_hint}</div>`;
     h += `<h2>${esc(mword(N()))}</h2><div class="chips">` + N().masters.map((m, i) =>
       `<div class="chip ${S.mst === i ? "sel" : ""}" data-act="mst" data-v="${i}">${esc(mname(N(), i))}</div>`).join("") + `</div>`;
-    cta = { text: U.next, ok: S.svc !== null && S.mst !== null && phoneOk(S.phone) };
+    cta = { text: U.next, ok: S.svc !== null && S.mst !== null && (moving || phoneOk(S.phone)) };
   } else if (S.step === 3) {
     if (moving) {
-      const b = S.mv, sv = N().services[b.svc];
-      h += `<div class="summary"><div class="kv" style="border:0;padding:0"><span>${U.now}</span><b>${fmtDay(b.day)}, ${b.tm}</b></div>
+      const b = S.mv;
+      h += `<div class="summary"><div class="kv" style="border:0;padding:0"><span>${U.now}</span><b>${fmtDay(b.day)}, ${rng(b.tm, b.dur)}</b></div>
         <div class="kv"><span>${esc(sname(N(), b.svc))}</span><b>${esc(mname(N(), b.mst))}</b></div></div>`;
     }
     h += `<h2>${U.day}</h2><div class="days">` + dayList().map(d =>
-      `<div class="day ${S.day === d.iso ? "sel" : ""} ${freeCount(S.niche, S.plc, S.mst, d.iso) ? "" : "off"}" data-act="day" data-v="${d.iso}"><small>${d.wd}</small><b>${d.n}</b></div>`).join("") + `</div>`;
+      `<div class="day ${S.day === d.iso ? "sel" : ""} ${freeCount(S.niche, S.plc, S.mst, S.svc, d.iso) ? "" : "off"}" data-act="day" data-v="${d.iso}"><small>${d.wd}</small><b>${d.n}</b><small>.${String(d.m).padStart(2, "0")}</small></div>`).join("") + `</div>`;
     if (S.day) {
-      const wt = workTimes(S.niche, S.mst, S.day);
+      const wt = freeTimes(S.niche, S.plc, S.mst, S.svc, S.day).map(fm);
       h += `<h2>${U.time}</h2><div class="times">` + wt.map(t =>
-        `<div class="chip ${S.tm === t ? "sel" : ""} ${slotOff(S.niche, S.plc, S.mst, S.day, t) ? "off" : ""}" data-act="tm" data-v="${t}">${t}</div>`).join("") + `</div>`;
-      if (!freeCount(S.niche, S.plc, S.mst, S.day)) h += `<div class="done">${U.noslots}</div>`;
+        `<div class="chip ${S.tm === t ? "sel" : ""}" data-act="tm" data-v="${t}">${t}</div>`).join("") + `</div>`;
+      if (!wt.length) h += `<div class="done">${U.noslots}</div>`;
     }
     cta = { text: moving ? U.move_cta : U.next, ok: S.day !== null && S.tm !== null };
   } else if (S.step === 4) {
@@ -286,7 +322,7 @@ function render() {
     h += `<div class="summary"><div class="top">${badge(p)}<div><b>${esc(p.name)}</b><br><span style="color:var(--hint)">${esc(paddr(p))}</span></div></div>
       <div class="kv"><span>${U.service}</span><b>${esc(sname(N(), S.svc))}</b></div>
       <div class="kv"><span>${esc(mword(N()))}</span><b>${esc(mname(N(), S.mst))}</b></div>
-      <div class="kv"><span>${U.dt}</span><b>${fmtDay(S.day)}, ${S.tm}</b></div>
+      <div class="kv"><span>${U.dt}</span><b>${fmtDay(S.day)}, ${rng(S.tm, N().durations[S.svc])}</b></div>
       <div class="kv"><span>${U.phone}</span><b>${esc(S.phone)}</b></div>
       <div class="kv"><span>${U.cost}</span><b>${price(sv[1])}</b></div></div>`;
     cta = { text: U.book, ok: true };
@@ -305,7 +341,7 @@ function render() {
 }
 function goBack() {
   if (S.view === "my") { S.view = "book"; S.step = 0; S.cc = null; render(); return; }
-  if (S.mv) { S.mv = null; S.view = "my"; S.day = S.tm = null; render(); return; }
+  if (S.mv && S.step <= 2) { S.mv = null; S.view = "my"; S.day = S.tm = null; render(); return; }
   if (S.step > 0) { S.step--; render(); }
 }
 if (tg && tg.BackButton) { try { tg.BackButton.onClick(goBack); } catch (e) {} }
@@ -316,8 +352,8 @@ $app.addEventListener("click", e => {
   switch (el.dataset.act) {
     case "niche": S.niche = v; S.plc = S.svc = S.mst = S.day = S.tm = null; S.step = 1; break;
     case "plc": S.plc = +v; S.svc = S.mst = S.day = S.tm = null; S.step = 2; break;
-    case "svc": S.svc = +v; break;
-    case "mst": S.mst = +v; S.tm = null; if (S.day && !freeCount(S.niche, S.plc, S.mst, S.day)) S.day = null; break;
+    case "svc": S.svc = +v; S.day = S.tm = null; break;
+    case "mst": S.mst = +v; S.day = S.tm = null; break;
     case "day": S.day = v; S.tm = null; break;
     case "tm": S.tm = v; break;
     case "my": S.view = "my"; S.cc = null; break;
@@ -326,14 +362,15 @@ $app.addEventListener("click", e => {
     case "cancel-yes": send({ act: "cancel", id: v }); return;
     case "move": {
       const b = MINE.find(x => x.id === v); if (!b) return;
-      S.mv = b; S.view = "book"; S.niche = b.nk; S.plc = b.plc; S.svc = b.svc; S.mst = b.mst; S.day = S.tm = null; S.step = 3;
+      S.mv = b; S.view = "book"; S.niche = b.nk; S.plc = b.plc; S.svc = b.svc; S.mst = b.mst; S.day = S.tm = null; S.step = 2;
       break;
     }
   }
   render();
 });
 $cta.addEventListener("click", () => {
-  if (S.mv) { send({ act: "move", id: S.mv.id, day: S.day, tm: S.tm }); return; }
+  if (S.mv && S.step === 2) { S.step = 3; render(); return; }
+  if (S.mv) { send({ act: "move", id: S.mv.id, svc: S.svc, mst: S.mst, day: S.day, tm: S.tm }); return; }
   if (S.step === 2) { try { localStorage.setItem("phone", S.phone); } catch (e) {} }
   if (S.step < 4) { S.step++; render(); return; }
   send({ act: "new", niche: S.niche, plc: S.plc, svc: S.svc, mst: S.mst, day: S.day, tm: S.tm, phone: S.phone.trim() });

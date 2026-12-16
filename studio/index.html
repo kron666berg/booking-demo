@@ -1,0 +1,59 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Петелька · Мастерская</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#faf7f0;color:#233e34;font:16px/1.4 system-ui;max-width:590px;padding:20px 18px 55px}button,input,select{font:inherit;color:inherit;border:none;border-radius:16px}button{cursor:pointer;background:white;font-weight:600;padding:14px;touch-action:manipulation}button:active{transform:scale(.98)}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:22px}header button{padding:5px 0;background:none}header b{font:italic bold 26px Georgia}small,p{color:#53685e}p{font-size:14px}h1,h2{font:normal 34px/1.06 Georgia;margin:14px 0}h2{font-size:24px;margin:24px 0 12px}section{background:#164e40;color:#fff8e7;padding:20px;border-radius:24px;position:relative;overflow:hidden}section svg{position:absolute;right:-15px;top:8px;width:48%;height:92%}section button{background:#f6da93;color:#213c34;font-size:14px;padding:10px 15px;position:relative}section small{color:#d7e7d7;letter-spacing:2px;font-size:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{text-align:left;border:1px solid #e9e3d9;padding:14px;min-height:126px;display:flex;flex-direction:column;align-items:start;justify-content:end;line-height:1.2;font-size:16px}.tile small{display:block;font-size:12px;margin-top:5px;font-weight:400}.tile svg{width:42px;height:42px;padding:7px;border-radius:14px;margin-bottom:12px;stroke:#264939;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}input,select{display:block;width:100%;background:white;border:1px solid #dcded6;padding:12px;margin:5px 0 13px;min-width:0}label{font-size:14px;display:block}.flex label{flex:1;min-width:0}label input,label select{font-size:16px}.cta{background:#164e40;color:white;width:100%;margin:12px 0}output{display:block;background:#e1eddf;padding:16px;border-radius:18px;margin:14px 0;font-weight:600}output:empty{display:none}#num{font:72px Georgia;text-align:center}.flex button{flex:1}button:focus-visible{outline:3px solid #e28a58}
+</style>
+<header><button onclick="home()"><b>Петелька</b></button><button id="top" onclick="home()">Мастерская</button></header><main></main>
+<script>
+const [sections,menu,binary,animals]=[{"Спицы": ["Жаккард", "Интарсия", "Двойное вязание", "Рельефный узор", "Платочная вязка", "Жаккард по кругу", "Вышивка по петлям"], "Крючок": ["Столбики без накида", "Полустолбики с накидом", "Столбики с накидом", "Гобелен крючком", "Филейное", "C2C", "Мозаика крючком", "Бабушкин квадрат", "За заднюю полупетлю", "Тунисское вязание"], "Игрушки": ["Амигуруми крючком", "Игрушка спицами"]}, {"Мозаика и бисер": {"Бисер на станке": ["Ширина готового изделия, см|30", "Шаг по ширине в мм. Измерь 10 элементов и раздели длину на 10|2.5", "Шаг ряда в мм по высоте|2", "Количество цветов от 2 до 24|8"], "Алмазная мозаика": ["Ширина готового изделия, см|30", "Шаг по ширине в мм. Измерь 10 элементов и раздели длину на 10|2.5", "Количество цветов от 2 до 24|8"], "Термомозаика": ["Ширина готового изделия, см|30", "Расстояние между центрами штырьков в мм|5", "Количество цветов от 2 до 24|8"], "Пэчворк по фото": ["Ширина готового изделия, см|30", "Сторона готового квадрата в см|5", "Количество цветов от 2 до 24|8"]}, "Шитьё и выкройки": {"Шопер": ["Ширина готового изделия, см|30", "Высота готового изделия, см|40"], "Наволочка с клапаном": ["Ширина готового изделия, см|30", "Высота готового изделия, см|40"], "Юбка на резинке": ["Обхват бёдер, см|100", "Длина готовой юбки, см|60"], "Мешочек на шнурке": ["Ширина готового изделия, см|30", "Высота готового изделия, см|40"], "Фартук на пояс": ["Ширина готового изделия, см|30", "Высота готового изделия, см|40"], "Скатерть": ["Ширина стола, см|80", "Длина стола, см|120", "Свес с каждой стороны, см|25"]}, "Калькуляторы": {"Петли и ряды": ["Ширина готового изделия, см|30", "Высота готового изделия, см|40", "Петель в 10 см по ширине|20", "Рядов в 10 см по высоте|24"], "Размер полотна": ["Петель в ряду|80", "Количество рядов|96", "Петель в 10 см по ширине|20", "Рядов в 10 см по высоте|24"], "Расход пряжи": ["Ширина готового изделия, см|30", "Высота готового изделия, см|40", "Вес образца 10 × 10 см в граммах|5", "Вес мотка в граммах|100", "Длина нити в мотке, м|200"], "Канва Aida": ["Ширина в крестиках|100", "Высота в крестиках|150", "Номер Aida|14"], "Раскрой ткани": ["Доступная ширина ткани, см|140", "Ширина детали с припусками, см|40", "Высота детали с припусками, см|55", "Количество деталей|6"], "Стоимость работы": ["Материалы в деньгах|25", "Часов работы|5", "Ставка за час|10", "Прочие расходы|0"]}}, ["Филейное", "Двойное вязание", "Рельефный узор", "Мозаика крючком"], ["Кот", "Заяц", "Мишка"]];
+const tg=window.Telegram?.WebApp,live=!!tg&&(!!tg.initData||!!window.TelegramWebviewProxy||!!window.external?.notify||location.hash.includes('tgWebAppPlatform=')),main=document.querySelector('main'),$=id=>document.getElementById(id);
+tg?.ready();tg?.expand();tg?.BackButton?.onClick(()=>home())
+const titles=['Спицы','Крючок','Игрушки','Вышивка крестиком',...Object.keys(menu),'Счётчик рядов']
+const icons=['M4 4L21 22M20 4L3 22M2 3l2-2 2 2-2 2zM18 3l2-2 2 2-2 2z','M21 6Q23 0 18 3L3 19Q2 23 6 21L17 9','M5 8Q-1 2 8 3L10 5H14L16 3Q25 2 19 8C29 26 -5 26 5 8ZM8 12v1M16 12v1M11 16h2','M3 3l7 7m0-7l-7 7m11-7l7 7m0-7l-7 7M3 14l7 7m0-7l-7 7m11-7l7 7m0-7l-7 7','M2 7l5-5 5 5-5 5zM12 7l5-5 5 5-5 5zM7 16l5-5 5 5-5 5z','M6 15L20 3 11 15M18 15L4 3M7 15a3 3 0 1 0 .1 0M17 15a3 3 0 1 0 .1 0','M5 2h14v20H5zM8 6h8M9 11h.1M15 11h.1M9 16h.1M15 16h.1','M3 5h18M3 12h18M3 19h18M7 3v4M15 10v4M10 17v4']
+const notes=['7 техник','10 техник','Кот, мишка, заяц','Канва Aida','4 вида схем','6 выкроек','Пряжа, ткань, цена','Сохранение рядов']
+function home(){
+ tg?.BackButton?.hide();$('top').textContent='Мастерская'
+ main.innerHTML='<section><svg viewBox="0 0 180 180"><g stroke="#f7db98" stroke-width="5"><path d="M60 132L136 12M105 124L77 11"/><circle cx="136" cy="12" r="4"/><circle cx="77" cy="11" r="4"/></g><circle cx="92" cy="95" r="60" fill="#ed9078"/><g stroke="#913f38" stroke-width="2" fill="none"><clipPath id="mask"><circle cx="92" cy="95" r="59"/></clipPath><g clip-path="url(#mask)">'+Array.from({length:13},(_,i)=>'<path d="M'+(15+i*9)+' 20q95 70 12 165"/>').join('')+'<path fill="#f6aa8b" d="M10 130Q50 45 160 47V92Q65 95 45 169Z"/>'+Array.from({length:5},(_,i)=>'<path d="M20 '+(125+i*9)+'Q70 '+(48+i*9)+' 170 '+(54+i*9)+'"/>').join('')+'</g></g><path stroke="#ed9078" stroke-width="4" fill="none" d="M92 151Q49 174 32 156T-4 165"/></svg><small>ПО ФОТО</small><h1>Вышивка<br>крестиком</h1><button onclick="openTool(3)">Создать схему →</button></section><h2>Инструменты</h2><div class="grid">'+titles.map((t,i)=>'<button class="tile" onclick="openTool('+i+')"><svg viewBox="0 0 24 24" style="background:'+['#f5d6c5','#dcebd7','#f9e7ae','#e4e1f7'][i%4]+'"><path d="'+icons[i]+'"/></svg>'+t+'<small>'+notes[i]+'</small></button>').join('')+'</div>';scrollTo(0,0)}
+let idx,kind,method,row=0
+function save(n){row=Math.max(0,n);try{localStorage.setItem('petelkaRows',row)}catch{}$('num').textContent=row}
+function openTool(i){
+ idx=i;kind=titles[i];$('top').textContent='← В меню';tg?.BackButton?.show();scrollTo(0,0)
+ main.innerHTML='<h1>'+kind+'</h1>'
+ if(i===7){main.innerHTML+='<p>Готово рядов на этом устройстве</p><output id="num"></output><div class="flex"><button onclick="save(row-1)">−1</button><button onclick="save(row+1)">+1</button><button onclick="save(row+10)">+10</button></div><button class="cta" onclick="if(confirm(\'Сбросить счётчик?\'))save(0)">Сбросить</button>';try{row=Number(localStorage.getItem('petelkaRows'))||0}catch{}save(row);return}
+ let options=sections[kind]||Object.keys(menu[kind]||{})
+ main.innerHTML+='<form id="f">'+(options.length?'<label>Выбери вариант<select id="choice" onchange="renderFields()">'+options.map(x=>'<option>'+x+'</option>').join('')+'</select></label>':'')+'<div id="fields"></div><output id="res"></output><p id="hint"></p><button class="cta" id="go"></button></form>'
+ $('f').onsubmit=submitTool;renderFields()
+}
+function renderFields(){
+ method=$('choice')?.value||kind
+ let q=menu[kind]?.[method]||[]
+ if(idx<3){
+ q=idx===2?['Высота без ушей, см|20']:[(method==='Жаккард по кругу'?'Окружность':'Ширина')+', см|30','Высота, см|40']
+ let unit={'C2C':'Блоков','Бабушкин квадрат':'Мотивов','Филейное':'Клеток'}[method]
+ let n=unit?(unit==='Мотивов'?2:5):20
+ q.push((unit||'Петель')+' в 10 см по ширине|'+n,(unit||'Рядов')+' в 10 см по высоте|'+(unit?n:24))
+ if(idx!==2&&!binary.includes(method))q.push('Цветов от 2 до 12|6')
+ }
+ if(idx===3)q=['Номер канвы Aida|14','Ширина рисунка, см|15','Оттенков от 2 до 24|8']
+ $('fields').innerHTML=(idx===2?'<label>Форма по шаблону<select id="shape">'+animals.map(a=>'<option>'+a+'</option>').join('')+'</select></label>':'')+q.map(s=>{let [name,v]=s.split('|');return '<label>'+name+'<input required inputmode="decimal" value="'+v+'"></label>'}).join('')
+ $('go').textContent=idx===6?'Рассчитать':live?'Передать в бот →':'Проверить параметры'
+ $('hint').textContent=(idx<5?'После отправки настроек пришли фото в чат бота. ':'')+(idx<3?'Замени пример плотности на свой образец. ':'')+(!live&&idx!==6?'Для получения файлов открой приложение кнопкой в чате @BotHub_Test_2_bot.':'')
+ $('f').oninput=compute;compute()
+}
+function vals(){return [...main.querySelectorAll('input')].map(x=>x.value.trim().replace(',','.'))}
+function compute(){
+ let raw=vals(),v=raw.map(Number),[a,b,c,d,e]=v,ceil=Math.ceil,round=Math.round
+ let error=raw.some((n,j)=>!/^\d{1,5}(\.\d{1,2})?$/.test(n)||(!v[j]&&!(idx===6&&method==='Стоимость работы'&&[0,3].includes(j))))
+ let s=''
+ if(idx<2){let w=round(a*c/10),h=round(b*d/10);s=w+' × '+h+' клеток';if(Math.min(w,h)<2||Math.max(w,h)>250)error=true}
+ if(idx===3){s='Ширина ≈ '+round(a*b/2.54)+' крестиков';if(![8,9,10,11,12,14,16,18,20,22].includes(a)||round(a*b/2.54)>250||round(a*b/2.54)<2)error=true}
+ if(idx<5&&idx!==2&&!binary.includes(method)){let n=v.at(-1);if(!Number.isInteger(n)||n<2||n>(idx<2?12:24))error=true}
+ if(idx===6)s=({'Петли и ряды':round(a*c/10)+' п. × '+round(b*d/10)+' рядов','Размер полотна':(10*a/c).toFixed(1)+' × '+(10*b/d).toFixed(1)+' см','Расход пряжи':ceil(a*b*c*.011/d)+' мотков • '+(a*b*c*.011*e/d).toFixed(1)+' м с запасом 10%','Канва Aida':ceil(a*2.54/c+10)+' × '+ceil(b*2.54/c+10)+' см с полями по 5 см','Раскрой ткани':a<b?'Деталь шире ткани':(ceil(d/Math.floor(a/b))*c).toFixed(1)+' см без усадки','Стоимость работы':(a+b*c+d).toFixed(2)+' с учётом материалов и расходов'})[method]
+ $('res').textContent=error?'Проверь числа, номер канвы и размер сетки (2–250 клеток).':s
+ return !error
+}
+function submitTool(ev){ev.preventDefault();if(!compute()||idx===6)return
+ if(!live){$('res').textContent+=' ✓ Форма заполнена. Отправка доступна из чата.';return}
+ tg.sendData(JSON.stringify({v:5,g:kind,k:method,a:vals(),shape:$('shape')?.value}))}
+home()
+</script></html>

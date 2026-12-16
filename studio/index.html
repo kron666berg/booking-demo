@@ -55,5 +55,368 @@ function compute(){
 function submitTool(ev){ev.preventDefault();if(!compute()||idx===6)return
  if(!live){$('res').textContent+=' ✓ Форма заполнена. Отправка доступна из чата.';return}
  tg.sendData(JSON.stringify({v:5,g:kind,k:method,a:vals(),shape:$('shape')?.value}))}
+</script>
+<style>
+body.dark{background:#132922;color:#e1eddf}body.dark :is(button,select,input,output,.tile){background:#26463b;color:white;border-color:#376256}body.dark :is(p,small,a){color:#bed9cc}body.dark .cta{background:#f3d591;color:#153c30}button{font-size:15px}#studioNav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,590px);background:inherit;display:flex;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));z-index:9;border-top:1px solid #8884}#studioNav button{flex:1;padding:10px 2px;font-size:12px;min-width:0}body{padding-bottom:110px}canvas{max-width:100%;display:block;margin:auto}.bar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.bar button{padding:10px;font-size:14px}.pick{width:37px;height:37px;padding:0!important;border:1px solid #7777}.on{outline:3px solid #cb7942;outline-offset:1px}.scroll{overflow:auto;max-height:54vh;background:#8882;border-radius:8px}.scroll canvas{max-width:none;image-rendering:pixelated}section#start{padding:18px;background:#164e40}#start button{margin:5px 3px 0 0}#start h1{font-size:29px}a{color:inherit}summary{cursor:pointer;padding:12px}button{overflow-wrap:anywhere}#pname{flex:1;margin:0;width:45%}#pname+button{flex:0 0 auto;white-space:nowrap}#start svg{width:35%;height:85%;top:-4px;right:-4px}#start h1{max-width:62%}#start button{z-index:1}.bar button{min-height:40px}@media(max-width:365px){#start button{font-size:12px;padding:10px}#start h1{font-size:25px}}#result{white-space:pre-line}.card{background:#8881;border:1px solid #8883;border-radius:18px;padding:13px;margin:10px 0}.card canvas{max-height:150px;object-fit:contain}.flex>*{min-width:0}
+</style>
+<nav id="studioNav"></nav>
+<script>
+const DMC={"10":"#EDFED9","11":"#E2EDB5","12":"#CDD99A","13":"#BFF6E0","14":"#D0FBB2","15":"#D1EDA4","16":"#C9C258","17":"#E5E272","18":"#D9D56D","19":"#F7C95F","20":"#F7AF93","21":"#D79982","22":"#BC604E","23":"#EDE2ED","24":"#E0D7EE","25":"#DAD2E9","26":"#D7CAE6","27":"#F0EEF9","28":"#9086A9","29":"#674076","30":"#7D77A5","31":"#50518D","32":"#4D2E8A","33":"#9C599C","34":"#7D3064","35":"#46052D","150":"#AB0249","151":"#F0CED4","152":"#E2A099","153":"#E6CCD9","154":"#572433","155":"#9891B6","156":"#A3AED1","157":"#BBC3D9","158":"#4C526E","159":"#C7CAD7","160":"#999FB7","161":"#7880A4","162":"#DBECF5","163":"#4D8361","164":"#C8D8B8","165":"#EFF4A4","166":"#C0C840","167":"#A77C49","168":"#D1D1D1","169":"#848484","208":"#835B8B","209":"#A37BA7","210":"#D29FC3","211":"#E3CBE3","221":"#883E43","223":"#CC847C","224":"#EBB7AF","225":"#FFDFD7","300":"#6F2F00","301":"#B35F2B","304":"#B71F33","307":"#FDED54","309":"#BA4A4A","310":"#000000","311":"#1C5066","312":"#35668B","315":"#814952","316":"#B7737F","317":"#6C6C6C","318":"#ABABAB","319":"#205F2E","320":"#69885A","321":"#C72B3B","322":"#5A8FB8","326":"#B33B4B","327":"#633666","333":"#5C5478","334":"#739FC1","335":"#EE546E","336":"#253B73","340":"#ADA7C7","341":"#B7BFDD","347":"#BF2D2D","349":"#D21035","350":"#E04848","351":"#E96A67","352":"#FD9C97","353":"#FED7CC","355":"#984436","356":"#C56A5B","367":"#617A52","368":"#A6C298","369":"#D7EDCC","370":"#B89D64","371":"#BFA671","372":"#CCB784","400":"#8F430F","402":"#F7A777","407":"#BB8161","413":"#565656","414":"#8C8C8C","415":"#D3D3D6","420":"#A07042","422":"#C69F7B","433":"#7A451F","434":"#985E33","435":"#B87748","436":"#CB9051","437":"#E4BB8E","444":"#FFD600","445":"#FFFB8B","451":"#917B73","452":"#C0B3AE","453":"#D7CECB","469":"#72843C","470":"#94AB4F","471":"#AEBF79","472":"#D8E498","498":"#A7132B","500":"#044D33","501":"#396F52","502":"#5B9071","503":"#7BAC94","504":"#C4DECC","505":"#338362","517":"#3B768F","518":"#4F93A7","519":"#7EB1C8","520":"#666D4F","522":"#969E7E","523":"#ABB197","524":"#C4CDAC","535":"#636458","543":"#F2E3CE","550":"#5C184E","552":"#803A6B","553":"#A3638B","554":"#DBB3CB","561":"#2C6A45","562":"#53976A","563":"#8FC098","564":"#A7CDAF","580":"#888D33","581":"#A7AE38","597":"#5BA3B3","598":"#90C3CC","600":"#CD2F63","601":"#D1286A","602":"#E24874","603":"#FFA4BE","604":"#FFB0BE","605":"#FFC0CD","606":"#FA3203","608":"#FD5D35","610":"#796047","611":"#967656","612":"#BC9A78","613":"#DCC4AA","632":"#875539","640":"#857B61","642":"#A49878","644":"#DDD8CB","645":"#6E655C","646":"#877D73","647":"#B0A69C","648":"#BCB4AC","666":"#E31D42","676":"#E5CE97","677":"#F5ECCB","680":"#BC8D0E","699":"#056517","700":"#07731B","701":"#3F8F29","702":"#47A72F","703":"#7BB547","704":"#9ECF34","712":"#FFFBEF","718":"#9C2462","720":"#E55C1F","721":"#F27842","722":"#F7976F","725":"#FFC840","726":"#FDD755","727":"#FFF1AF","728":"#E4B468","729":"#D0A53E","730":"#827B30","731":"#938B37","732":"#948C36","733":"#BCB34C","734":"#C7C077","738":"#ECCC9E","739":"#F8E4C8","740":"#FF8B00","741":"#FFA32B","742":"#FFBF57","743":"#FED376","744":"#FFE793","745":"#FFE9AD","746":"#FCFCEE","747":"#E5FCFD","754":"#F7CBBF","758":"#EEAA9B","760":"#F5ADAD","761":"#FFC9C9","762":"#ECECEC","772":"#E4ECD4","775":"#D9EBF1","776":"#FCB0B9","777":"#913546","778":"#DFB3BB","779":"#624B45","780":"#94631A","781":"#A26D20","782":"#AE7720","783":"#CE9124","791":"#464563","792":"#555B7B","793":"#707DA2","794":"#8F9CC1","796":"#11416D","797":"#13477D","798":"#466A8E","799":"#748EB6","800":"#C0CCDE","801":"#653919","803":"#2C597C","806":"#3D95A5","807":"#64ABBA","809":"#94A8C6","813":"#A1C2D7","814":"#7B001B","815":"#87071F","816":"#970B23","817":"#BB051F","818":"#FFDFD9","819":"#FFEEEB","820":"#0E365C","822":"#E7E2D3","823":"#213063","824":"#396987","825":"#4781A5","826":"#6B9EBF","827":"#BDDDED","828":"#C5E8ED","829":"#7E6B42","830":"#8D784B","831":"#AA8F56","832":"#BD9B51","833":"#C8AB6C","834":"#DBBE7F","838":"#594937","839":"#675541","840":"#9A7C5C","841":"#B69B7E","842":"#D1BAA1","844":"#484848","869":"#835E39","890":"#184923","891":"#FF5773","892":"#FF798C","893":"#FC90A2","894":"#FFB2BB","895":"#1B5300","898":"#492A13","899":"#F27688","900":"#D15807","902":"#822637","904":"#557822","905":"#628A28","906":"#7FB335","907":"#C7E666","909":"#156F49","910":"#187E56","911":"#189065","912":"#1B9D6B","913":"#6DAB77","915":"#820043","917":"#9B1359","918":"#82340A","919":"#A64510","920":"#AC5414","921":"#C66218","922":"#E27323","924":"#566A6A","926":"#98AEAE","927":"#BDCBCB","928":"#DDE3E3","930":"#455C71","931":"#6A859E","932":"#A2B5C6","934":"#313919","935":"#424D21","936":"#4C5826","937":"#627133","938":"#361F0E","939":"#1B2853","943":"#3D9384","945":"#FBD5BB","946":"#EB6307","947":"#FF7B4D","948":"#FEE7DA","950":"#EED3C4","951":"#FFE2CF","954":"#88BA91","955":"#A2D6AD","956":"#FF9191","957":"#FDB5B5","958":"#3EB6A1","959":"#59C7B4","961":"#CF7373","962":"#E68A8A","963":"#FFD7D7","964":"#A9E2D8","966":"#B9D7C0","967":"#FFDED5","970":"#F78B13","971":"#F67F00","972":"#FFB515","973":"#FFE300","975":"#914F12","976":"#C28142","977":"#DC9C56","986":"#405230","987":"#587141","988":"#738B5B","989":"#8DA675","991":"#477B6E","992":"#6FAE9F","993":"#90C0B4","995":"#2696B6","996":"#30C2EC","3011":"#898A58","3012":"#A6A75D","3013":"#B9B982","3021":"#4F4B41","3022":"#8E9078","3023":"#B1AA97","3024":"#EBEAE7","3031":"#4B3C2A","3032":"#B39F8B","3033":"#E3D8CC","3041":"#956F7C","3042":"#B79DA7","3045":"#BC966A","3046":"#D8BC9A","3047":"#E7D6C1","3051":"#5F6648","3052":"#889268","3053":"#9CA482","3064":"#C48E70","3072":"#E6E8E8","3078":"#FDF9CD","3325":"#B8D2E6","3326":"#FBADB4","3328":"#E36D6D","3340":"#FF836F","3341":"#FCAB98","3345":"#1B5915","3346":"#406A3A","3347":"#71935C","3348":"#CCD9B1","3350":"#BC4365","3354":"#E4A6AC","3362":"#5E6B47","3363":"#728256","3364":"#83975F","3371":"#1E1108","3607":"#C54989","3608":"#EA9CC4","3609":"#F4AED7","3685":"#881531","3687":"#C96B70","3688":"#E7A9AC","3689":"#FBBFC2","3705":"#FF7992","3706":"#FFADBC","3708":"#FFCBD5","3712":"#F18787","3713":"#FFE2E2","3716":"#FFBDBD","3721":"#A14B51","3722":"#BC6C64","3726":"#9B5B66","3727":"#DBA9B2","3731":"#DA6783","3733":"#E8879B","3740":"#785762","3743":"#D7CBD3","3746":"#776B98","3747":"#D3D7ED","3750":"#384C5E","3752":"#C7D1DB","3753":"#DBE2E9","3755":"#92B4CE","3756":"#EEFCFC","3760":"#3E85A2","3761":"#ACD8E2","3765":"#347F8C","3766":"#99CFD9","3768":"#657F7F","3770":"#FFEEE3","3771":"#F4BBA9","3772":"#A06C50","3773":"#B67552","3774":"#F3E1D7","3776":"#CF7939","3777":"#863022","3778":"#D98978","3779":"#F8CAC8","3781":"#6B5743","3782":"#D2BCA6","3787":"#625D50","3790":"#7F6A55","3799":"#424242","3801":"#E74967","3802":"#714149","3803":"#AB3357","3804":"#E02876","3805":"#F3478B","3806":"#FF8CAE","3807":"#60678C","3808":"#366970","3809":"#3F7C85","3810":"#488E9A","3811":"#BCE3E6","3812":"#2F8C84","3813":"#B2D4BD","3814":"#508B7D","3815":"#477759","3816":"#65A57D","3817":"#99C3AA","3818":"#115A3B","3819":"#E0E868","3820":"#DFB65F","3821":"#F3CE75","3822":"#F6DC98","3823":"#FFFDE3","3824":"#FECDC2","3825":"#FDBD96","3826":"#AD7239","3827":"#F7BB77","3828":"#B78B61","3829":"#A98204","3830":"#BC5544","3831":"#B32F48","3832":"#DB556E","3833":"#EA8699","3834":"#72375D","3835":"#946083","3836":"#BA91AA","3837":"#6C3A6E","3838":"#5C7294","3839":"#7B8EAB","3840":"#B0C0DA","3841":"#CDDFED","3842":"#32667C","3843":"#14AAD0","3844":"#12AEBA","3845":"#04C4CA","3846":"#06E3E6","3847":"#347D75","3848":"#419392","3849":"#52B3AE","3850":"#378477","3851":"#49B3A1","3852":"#CD9D37","3853":"#F29746","3854":"#F2AF68","3855":"#FAD396","3856":"#FFD3B5","3857":"#68251A","3858":"#964A3F","3859":"#BA8B7C","3860":"#7D5D57","3861":"#A68881","3862":"#8A6E4E","3863":"#A4835C","3864":"#CBB69C","3865":"#F9F7F1","3866":"#FAF6F0","04":"#AEAEB1","03":"#B8B8BB","02":"#D7D7D8","06":"#DCC6B8","05":"#E3CCBE","01":"#E3E3E6","Ecru":"#F0EADA","White":"#FCFBF8","B5200":"#FFFFFF","09":"#552014","08":"#6A5046","07":"#8F7B6E"}, K='knit6.',esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+function read(k,d){try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}}
+function write(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch{alert('Недостаточно места. Скачай проект файлом.');return false}}
+let plan=read('plan','Free'),lang=read('lang','ru'),projects=read('projects',[]),hist=read('history',[]),P,pick=0,undoList=[],zoom=1,paint=false,view='Узор',rowMode=false
+function log6(s){hist.unshift(new Date().toLocaleDateString()+' · '+s);hist=hist.slice(0,25);write('history',hist)}
+const oldHome=home,oldOpen=openTool
+function page(html){paint=false;main.innerHTML=html;$('top').textContent='← В меню';tg?.BackButton?.show();scrollTo(0,0)}
+home=function(){
+ oldHome();let emblem=main.querySelector('section svg').outerHTML;main.querySelector('section').outerHTML='<section id="start">'+emblem+'<small>ПЕТЕЛЬКА  /  6.0  ·  '+esc(plan)+'</small><h1>Из фото в схему</h1><button onclick="start6()">Выбрать фото →</button><button onclick="begin(0)">Рисовать</button></section><div class="bar"><button onclick="more()">Новые техники</button><button onclick="library6()">Мои проекты</button><button onclick="account()">Тарифы</button></div>'
+}
+openTool=function(i){oldOpen(i);if(i<7) $('f').addEventListener('submit',()=>{if(compute())log6(method+' · '+vals().join(' / ')+(i===6?' · '+$('res').textContent:''))});if(i<5&&i!==2)main.insertAdjacentHTML('beforeend','<button onclick="start6()">Открыть фоторедактор</button>')}
+function account(){
+ page('<h1>Моя мастерская</h1><p>Открытый тест. Все функции доступны на каждом тарифе. Без лимитов, платежей и автопродления. Выбор сохраняется на этом устройстве.</p>'+['Free','Premium','Pro'].map((t,i)=>'<div class="card"><div class="flex"><b>'+t+'</b><button onclick="choose('+i+')">'+(plan===t?'✓ Выбран':'Выбрать')+'</button></div><p>'+['Основы и схемы','Редактор, проекты и PDF','Все инструменты мастерской'][i]+' · 0 ₽</p></div>').join('')+'<div class="bar"><button onclick="theme()">Сменить тему</button>'+['ru','en','ka'].map(l=>'<button onclick="language6(\''+l+'\')">'+l.toUpperCase()+'</button>').join('')+'</div><h2>История</h2>'+hist.map(x=>'<p>'+esc(x)+'</p>').join('')+'<button onclick="hist=[];write(\'history\',[]);account()">Очистить историю</button>')
+}
+function choose(i){plan=['Free','Premium','Pro'][i];write('plan',plan);account()}
+function theme(){write('dark',document.body.classList.toggle('dark'))}
+document.body.classList.toggle('dark',read('dark',false))
+function language6(l){write('lang',l);location.reload()}
+const hex=c=>'#'+c.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')
+const rgb=s=>s.slice(1).match(/../g).map(x=>parseInt(x,16))
+const dist=(a,b)=>2*(a[0]-b[0])**2+3*(a[1]-b[1])**2+2*(a[2]-b[2])**2
+function nearest(c,list){let k=0,min=Infinity;list.forEach((a,i)=>{let d=dist(a,c);if(d<min){min=d;k=i}});return k}
+const dCodes=Object.keys(DMC),dRGB=Object.values(DMC).map(rgb)
+function cv(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
+let src6
+function start6(){
+ page('<h1>Фото в схему</h1><p>Фото обрабатывается на устройстве. Здесь можно создать цветную сетку без отправки в чат.</p><input type="file" id="photo6" accept="image/*"><canvas id="sample" style="max-height:220px;object-fit:contain" height="1"></canvas><label>Техника<select id="tech"><option>Крестик</option><option>Вязание</option><option>Бисер</option><option>Плед</option><option>Ковровая вышивка</option><option>Гладь</option></select></label><div class="flex"><label>Ширина в клетках<input type="number" id="cols" min="4" max="180" value="64"></label><label>Цветов<input id="ncol" type="number" min="2" max="24" value="8"></label></div><label>Удалить однотонный фон от краёв<select id="bg"><option value="0">Оставить</option><option value="38">Мягко</option><option value="85">Сильнее</option></select></label><label>Убрать одиночные клетки<select id="clean"><option value="0">Нет</option><option value="1">Да</option></select></label><button class="cta" id="make6">Построить схему</button><p id="err"></p>')
+ src6=null
+ $('photo6').onchange=async e=>{let f=e.target.files[0];if(!f)return;src6=null;let image=new Image(),url=URL.createObjectURL(f);try{image.src=url;await image.decode();let c=$('sample');c.width=600;c.height=Math.max(1,Math.min(1000,600*image.height/image.width));c.getContext('2d').drawImage(image,0,0,c.width,c.height);src6=image;$('err').textContent=''}catch{$('err').textContent='Попробуй фото JPEG или PNG.'}finally{URL.revokeObjectURL(url)}}
+ $('make6').onclick=make6
+}
+function make6(){
+ let w=+$('cols').value,n=+$('ncol').value,tech=$('tech').value
+ if(!src6||!Number.isInteger(w)||w<4||w>180||!Number.isInteger(n)||n<2||n>24){$('err').textContent='Выбери фото, ширину 4–180 и 2–24 цвета.';return}
+ let h=Math.max(1,Math.round(w*src6.height/src6.width*(tech==='Вязание'?1.2:1)))
+ if(h>250){$('err').textContent='Уменьши ширину до '+Math.floor(w*250/h)+' клеток.';return}
+ let c=cv(w,h),ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.imageSmoothingQuality='high';ctx.drawImage(src6,0,0,w,h)
+ let raw=ctx.getImageData(0,0,w,h).data,px=Array.from({length:w*h},(_,i)=>Array.from(raw.slice(4*i,4*i+3))),limit=+$('bg').value,mask=new Set()
+ function near(i){return [i>=w?i-w:-1,i%w?i-1:-1,i%w<w-1?i+1:-1,i+w].filter(j=>j>=0&&j<px.length)}
+ if(limit)for(let start of [0,w-1,w*h-1,w*(h-1)]){let todo=[start],seen=new Set();while(todo.length){let i=todo.pop();if(seen.has(i))continue;seen.add(i);if(dist(px[i],px[start])<limit*limit*7){mask.add(i);todo.push(...near(i))}}}
+ let points=px.filter((_,i)=>!mask.has(i))
+ if(!points.length){$('err').textContent='Фон занял всё фото. Выбери «Оставить».';return}
+ let centers=[points[0]],scores=points.map(()=>Infinity)
+ while(centers.length<n){let high=0,index=0;points.forEach((p,i)=>{scores[i]=Math.min(scores[i],dist(p,centers.at(-1)));if(scores[i]>high){index=i;high=scores[i]}});if(!high)break;centers.push(points[index])}
+ for(let it=0;it<5;it++){let sums=centers.map(()=>[0,0,0,0]);for(let p of points){let a=sums[nearest(p,centers)];for(let k=0;k<3;k++)a[k]+=p[k];a[3]++}centers=sums.map((s,i)=>s[3]?s.slice(0,3).map(x=>x/s[3]):centers[i])}
+ let cells=px.map((p,i)=>mask.has(i)?-1:nearest(p,centers))
+ if(+$('clean').value)cells=cells.map((v,i)=>{let a=near(i).map(j=>cells[j]);return v>=0&&!a.includes(v)?a.find(x=>x>=0&&a.filter(y=>y===x).length>=3)??v:v})
+ loadP({w,h,cells,pal:centers.map(hex),tech,name:tech+' '+w+'×'+h,r:0})
+}
+function begin(n){
+ let w=n===3?12:36,h=n===3?64:36,cells=Array.from({length:w*h},(_,i)=>{let x=i%w,y=Math.floor(i/w),a=Math.abs(x-17.5),b=Math.abs(y-17.5);return n===1?+(a+b<14&&(b<7||a<7)&&Math.abs(a-b)>1):n===2?+((x%6<3)!=(y%6<3)):n===3?Math.floor((Math.min(x,w-1-x)+y)/3)%3:-1})
+ loadP({w,h,cells,pal:['#fbead0','#aa413b','#23604f','#edaf40'],name:['Новый узор','Звезда','Шахматка','Фенечка'][n],tech:n===3?'Фенечка':'Крестик',r:0})
+}
+function loadP(obj){P=obj;pick=0;view='Узор';zoom=1;undoList=[];rowMode=false;editor()}
+function editor(){
+ page('<div class="flex"><input id="pname" maxlength="60" aria-label="Название"><button onclick="save6()">Сохранить</button></div><div class="bar"><select id="mock">'+['Узор','Свитер','Футболка','Сумка','Подушка'].map(x=>'<option>'+x+'</option>').join('')+'</select></div><div class="scroll"><canvas id="board"></canvas></div><div class="bar"><button id="pen" onclick="togglePaint()">Кисть</button><button onclick="pick=-1;palette();if(!paint)togglePaint()">Ластик</button><button onclick="undo6()">Отмена</button><button onclick="zoom=Math.min(8,zoom+1);draw()">＋</button><button onclick="zoom=Math.max(1,zoom-1);draw()">−</button></div><div id="pal" class="bar"></div><label>Заменить выбранный цвет<input type="color" id="color6" style="height:50px;padding:4px"></label><div class="bar"><button onclick="row6(-1)">← Ряд</button><button id="line" onclick="rowMode=!rowMode;draw()"></button><button onclick="row6(1)">Ряд →</button></div><p id="stats"></p><div id="yarns"></div><div class="bar"><button onclick="png6()">PNG</button><button onclick="pdf6()">PDF схемы</button><button onclick="download6()">Файл проекта</button><button onclick="cloud6(true)">В облако</button></div><details><summary>Материалы и время</summary><div id="materials"></div></details><p>Макет показывает расположение рисунка. Для вязания принята плотность 20 × 24, для глади это цветовой эскиз.</p>')
+ $('pname').value=P.name;$('pname').oninput=e=>P.name=e.target.value
+ $('mock').onchange=e=>{view=e.target.value;paint=false;draw()}
+ $('color6').onchange=e=>{if(pick>=0){snap();P.pal[pick]=e.target.value;palette();draw()}}
+ let b=$('board')
+ b.onpointerdown=e=>{if(!paint)return;b.setPointerCapture(e.pointerId);snap();dot(e)}
+ b.onpointermove=e=>{if(paint&&b.hasPointerCapture(e.pointerId))dot(e)}
+ b.onpointerup=()=>draw()
+ palette();draw()
+}
+function snap(){undoList.push([P.cells.slice(),P.pal.slice()]);if(undoList.length>15)undoList.shift()}
+function undo6(){if(undoList.length){[P.cells,P.pal]=undoList.pop();palette();draw()}}
+function dot(e){let b=$('board'),r=b.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*P.w/r.width),y=Math.floor((e.clientY-r.top)*P.h/r.height);if(x>=0&&x<P.w&&y>=0&&y<P.h){P.cells[y*P.w+x]=pick;draw(true)}}
+function togglePaint(){paint=!paint;view=$('mock').value='Узор';draw()}
+function palette(){$('pal').innerHTML=P.pal.map((c,i)=>'<button aria-label="'+c+'" class="pick '+(i===pick?'on':'')+'" style="background:'+c+'" onclick="pick='+i+';palette()"></button>').join('');$('color6').disabled=pick<0;if(pick>=0)$('color6').value=P.pal[pick]}
+function row6(n){P.r=Math.min(P.h-1,Math.max(0,P.r+n));rowMode=true;draw();if(P.id)save6(true)}
+function art6(p){
+ let z=Math.max(5,Math.min(24,Math.floor(1300/Math.max(p.w,p.h)))),c=cv(p.w*z,p.h*z),g=c.getContext('2d')
+ p.cells.forEach((v,i)=>{if(v<0)return;let x=i%p.w*z,y=Math.floor(i/p.w)*z;g.fillStyle=g.strokeStyle=p.pal[v];g.lineWidth=z*.46
+ if(p.tech==='Крестик'){g.beginPath();g.moveTo(x,y);g.lineTo(x+z,y+z);g.moveTo(x,y+z);g.lineTo(x+z,y);g.stroke()}
+ else if(p.tech==='Бисер'){g.beginPath();g.arc(x+z/2,y+z/2,z*.48,0,7);g.fill()}
+ else if(p.tech==='Вязание'){g.beginPath();g.moveTo(x,y);g.lineTo(x+z/2,y+z*.8);g.lineTo(x+z,y);g.stroke()}
+ else g.fillRect(x,y,z,z)})
+ return c
+}
+function draw(fast=false){
+ let b=$('board'),g=b.getContext('2d'),a=art6(P),ratio=P.h/P.w/(P.tech==='Вязание'?1.2:1)
+ b.width=900;b.height=view==='Узор'?Math.min(4200,Math.max(50,Math.round(900*ratio))):900
+ b.style.width=zoom*100+'%';b.style.touchAction=paint?'none':'auto';$('pen').className=paint?'on':''
+ g.fillStyle='#f0eae2';g.fillRect(0,0,b.width,b.height)
+ if(view==='Узор'){
+ g.imageSmoothingEnabled=false;g.drawImage(a,0,0,b.width,b.height)
+ if(rowMode){let h=b.height/P.h,y=P.r*h;g.fillStyle='#0007';g.fillRect(0,0,900,y);g.fillRect(0,y+h,900,b.height);g.strokeStyle='#e47b26';g.lineWidth=2;g.strokeRect(1,y,898,h)}
+ }else{
+ let path={'Свитер':'M295 120 Q450 235 605 120 L745 190 878 662 744 700 658 395 665 796 235 796 242 395 156 700 22 662 155 190Z','Футболка':'M303 104Q450 240 597 104L745 158 865 350 718 444 665 364 665 800 235 800 235 364 182 444 35 350 155 158Z','Сумка':'M177 245H723L695 790H205Z','Подушка':'M126 126Q450 170 774 126Q720 450 774 774Q450 718 126 774Q180 450 126 126Z'}[view]
+ g.strokeStyle='#b59e80';g.lineWidth=34;if(view==='Сумка'){g.beginPath();g.arc(450,235,138,Math.PI,Math.PI*2);g.stroke()}
+ let gr=g.createLinearGradient(0,0,850,720);gr.addColorStop(0,'#c9b89e');gr.addColorStop(.53,'#fffef9');gr.addColorStop(1,'#cfc1aa');g.fillStyle=gr;g.shadowColor='#0003';g.shadowBlur=22;g.fill(new Path2D(path));g.shadowBlur=0
+ let w=Math.min(view==='Подушка'?500:350,395/ratio);g.drawImage(a,450-w/2,(view==='Сумка'?525:450)-w*ratio/2,w,w*ratio)}
+ if(fast)return
+ $('line').textContent=(P.r+1)+' / '+P.h+(rowMode?' ✓':'')
+ let nums=P.pal.map(()=>0),changes=0
+ P.cells.forEach((v,i)=>{if(v>=0){nums[v]++;if(i%P.w&&v!==P.cells[i-1])changes++}})
+ let sum=nums.reduce((a,b)=>a+b,0)
+ $('stats').textContent=P.w+' × '+P.h+' • '+sum+' клеток • '+(changes>sum*.35?'Сложно':changes>sum*.13?'Средне':'Просто')+' • ряд сверху'
+ $('yarns').innerHTML='<details><summary>Подобрать бисер или пряжу</summary><p>Загрузи CSV со своим каталогом. Одна строка на артикул, например «Меринос 21,#884444». Сравнение по ближайшему цвету, без отправки на сервер.</p><input type="file" accept=".csv,.txt" id="matfile"><p id="match"></p></details>'
+ $('matfile').onchange=async e=>{let f=e.target.files[0];if(!f||f.size>1000000)return;let list=(await f.text()).split(/\r?\n/).map(t=>t.match(/^(.{1,60})[,;]\s*(#[0-9a-f]{6})\s*$/i)).filter(Boolean),values=list.map(a=>rgb(a[2]));$('match').textContent=list.length?P.pal.map(c=>c+' → '+list[nearest(rgb(c),values)][1]).join(' • '):'Проверь формат CSV.'}
+ $('materials').innerHTML='<p>Оценка при 150 клетках/ч ≈ '+(sum/150).toFixed(1)+' ч. Переходов внутри рядов '+changes+'. Сверь мулине с живой картой.</p>'+P.pal.map((c,i)=>'<div><b style="color:'+c+'">■</b> '+c+' · '+nums[i]+' шт. · DMC ≈ '+dCodes[nearest(rgb(c),dRGB)]+'</div>').join('')+'<p><a href="https://dmc.crazyartzone.com/" target="_blank">Справочник DMC</a></p>'
+}
+function save6(silent=false){
+ P.id=P.id||Date.now()
+ let next=[structuredClone(P),...projects.filter(a=>a.id!==P.id)]
+ if(write('projects',next)){projects=next;if(!silent){log6(P.name);$('stats').textContent='✓ Сохранено на этом устройстве'}}
+}
+function library6(fav=false){
+ page('<h1>Мои проекты</h1><div class="bar"><button onclick="library6()">Все</button><button onclick="library6(true)">★ Избранное</button></div><p>На этом устройстве. Для переноса скачай файл проекта и открой его на другом устройстве.</p><button onclick="cloud6(false)">Из облака Telegram</button><input type="file" accept=".json" id="import6"><div id="gallery"></div><h2>Галерея узоров</h2><div id="samples" class="bar"><button onclick="begin(1)">Звезда</button><button onclick="begin(2)">Шахматка</button><button onclick="begin(3)">Фенечка</button></div>')
+ $('import6').onchange=async e=>{try{let f=e.target.files[0];if(f.size>400000)throw 0;let o=JSON.parse(await f.text());if(!Number.isInteger(o.w)||!Number.isInteger(o.h)||o.w<1||o.w>180||o.h<1||o.h>250||!Array.isArray(o.pal)||!o.pal.length||o.pal.length>24||!o.pal.every(c=>typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c))||!Array.isArray(o.cells)||o.cells.length!==o.w*o.h||!o.cells.every(x=>Number.isInteger(x)&&x>=-1&&x<o.pal.length))throw 0;loadP({name:String(o.name).slice(0,60),tech:String(o.tech).slice(0,30),w:o.w,h:o.h,cells:o.cells,pal:o.pal,r:Number.isInteger(o.r)&&o.r>=0&&o.r<o.h?o.r:0})}catch{alert('Выбери файл проекта Петельки в формате JSON.')} }
+ projects.forEach((p,i)=>{if(fav&&!p.fav)return;let d=document.createElement('div');d.className='card';d.innerHTML='<b>'+esc(p.name)+'</b><p>'+p.w+' × '+p.h+' · '+(p.r+1)+' / '+p.h+'</p><div class="bar"><button onclick="loadP(structuredClone(projects['+i+']))">Открыть</button><button onclick="star6('+i+')">'+(p.fav?'★':'☆')+'</button><button onclick="del6('+i+')">Удалить</button></div>';d.prepend(art6(p));$('gallery').append(d)})
+}
+function star6(i){projects[i].fav=!projects[i].fav;write('projects',projects);library6()}
+function del6(i){if(confirm('Удалить проект?')){projects.splice(i,1);write('projects',projects);library6()}}
+async function file6(blob,name){
+ let f=new File([blob],name,{type:blob.type})
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function png6(){$('board').toBlob(b=>file6(b,'petelka.png'))}
+function download6(){file6(new Blob([JSON.stringify(P)],{type:'application/json'}),'petelka.json')}
+function pdf6(){
+ let images=[],letters='ABCDEFGHJKLMNPQRSTUVWXYZ',counts=P.pal.map(()=>0)
+ P.cells.forEach(k=>{if(k>=0)counts[k]++})
+ let total=Math.ceil(P.w/50)*Math.ceil(P.h/65)
+ for(let part=-1;part<total;part++){
+ let c=cv(1240,1754),g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1240,1754)
+ g.fillStyle='#194c3d';g.font='bold 40px sans-serif';g.fillText('Петелька   /   '+P.name,64,86,1100)
+ g.font='24px sans-serif';g.fillText(P.w+' × '+P.h+'    •    '+P.tech+'    •    '+(part<0?'Палитра':(part+1)+' / '+total),64,140)
+ if(part<0){
+ let a=art6(P),scale=Math.min(1080/a.width,590/a.height);g.drawImage(a,75,185,a.width*scale,a.height*scale)
+ P.pal.forEach((h,i)=>{let x=65+560*Math.floor(i/12),y=855+62*(i%12);g.fillStyle=h;g.fillRect(x,y-26,40,38);g.strokeRect(x,y-26,40,38);g.fillStyle='#12392b';g.fillText(letters[i]+'  '+h+'  × '+counts[i]+'   DMC ≈ '+dCodes[nearest(rgb(h),dRGB)],x+54,y)})
+ g.fillText('Начало сверху слева. Пустые клетки пропусти. Номера DMC приблизительные.',65,1660,1100)
+ }else{
+ let sx=50*(part%Math.ceil(P.w/50)),sy=65*Math.floor(part/Math.ceil(P.w/50))
+ g.font='15px monospace';g.textAlign='center'
+ for(let y=sy;y<Math.min(sy+65,P.h);y++)for(let x=sx;x<Math.min(sx+50,P.w);x++){
+ let i=P.cells[y*P.w+x],u=75+(x-sx)*22,v=210+(y-sy)*22
+ g.fillStyle='#222';if(x===sx)g.fillText(y+1,45,v+16);if(y===sy)g.fillText(x+1,u+11,194)
+ let color=P.pal[i]||'#ffffff';g.fillStyle=color;g.fillRect(u,v,22,22);g.strokeStyle='#aaa';g.strokeRect(u,v,22,22)
+ g.fillStyle='#222';if(!(x%10))g.fillRect(u,v,2,22);if(!(y%10))g.fillRect(u,v,22,2)
+ g.fillStyle=rgb(color).reduce((a,b)=>a+b)<380?'white':'black';if(i>=0)g.fillText(letters[i],u+11,v+16)
+ }}
+ images.push(atob(c.toDataURL('image/jpeg',.92).split(',')[1]))}
+ let objects=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']
+ images.forEach((img,i)=>{let j=3+i*3,cmd='q 595 0 0 842 0 0 cm /Im Do Q';objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(j+2)+' 0 R >> >> /Contents '+(j+1)+' 0 R >>','<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream','<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n'+img+'\nendstream')})
+ let s='%PDF-1.4\n',t='xref\n0 '+objects.length+'\n0000000000 65535 f \n'
+ for(let i=1;i<objects.length;i++){t+=String(s.length).padStart(10,'0')+' 00000 n \n';s+=i+' 0 obj\n'+objects[i]+'\nendobj\n'}
+ s+=t+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+s.length+'\n%%EOF'
+ let bytes=new Uint8Array(s.length);for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i)
+ file6(new Blob([bytes],{type:'application/pdf'}),'petelka.pdf')
+}
+const guides={
+'Шапка':['Обхват головы, см|56','Высота шапки, см|22','Петель на 10 см|20','Рядов на 10 см|24'],
+'Носки':['Обхват стопы, см|23','Длина стопы, см|25','Петель на 10 см|30','Рядов на 10 см|40'],
+'Варежки':['Обхват ладони, см|19','До кончика пальцев от запястья, см|18','Петель на 10 см|24','Рядов на 10 см|32'],
+'Макраме':['Ширина панно, см|30','Длина панно с бахромой, см|45','Ширина узла из 4 нитей, см|2','Коэффициент расхода по образцу|4'],
+'Топ без рукавов':['Обхват груди, см|92','Обхват бёдер, см|100','Длина изделия, см|60','Глубина проймы, см|22','Ширина горловины, см|24'],
+'Материалы для пледа':['Ширина пледа, см|100','Высота пледа, см|140','Сторона мотива, см|10','Вес мотива, г|8','Вес мотка, г|100']}
+function more(){page('<h1>Новые техники</h1><p>Расчёты по образцу и меркам. Для сложных форм это ориентиры, проверь посадку на макете.</p><div class="grid">'+Object.keys(guides).map((t,i)=>'<button onclick="guide('+i+')">'+t+'</button>').join('')+'</div><h2>Узоры</h2><div class="bar"><button onclick="begin(3)">Фенечка</button><button onclick="begin(0)">Свой орнамент</button></div><p>Для глади, ковровой вышивки или пледа выбери технику после загрузки фото.</p><button class="cta" onclick="start6()">Схема по фото</button>')}
+function guide(i){
+ let title=Object.keys(guides)[i]
+ page('<h1>'+title+'</h1>'+guides[title].map(x=>'<label>'+x.split('|')[0]+'<input inputmode="decimal" value="'+x.split('|')[1]+'"></label>').join('')+'<button class="cta" id="run">Рассчитать</button><output id="result"></output><div id="extra"></div>')
+ $('run').onclick=()=>{
+ let v=[...main.querySelectorAll('input')].map(e=>Number(e.value.replace(',','.'))),[a,b,c,d,e]=v,ans='',rnd=Math.round,ceil=Math.ceil
+ $('extra').innerHTML=''
+ if(v.some(x=>!(x>0&&x<=1000))){$('result').textContent='Введи положительные числа до 1000.';return}
+ let n=Math.max(16,8*rnd(a*c*.9/80)),r=rnd(b*d/10)
+ if(i===0)ans='По кругу, растяжимая пряжа. Набор '+n+' п. с облеганием около 10%. Всего ≈ '+r+' рядов. Сначала резинка 2×2. Для макушки оставь '+(n/8-1)+' рядов. В каждом убавляй по одной петле в каждом из 8 клиньев, последние 8 стяни.'
+ if(i===1)ans='Набор на один носок ≈ '+n+' п. по '+n/4+' на спицу. Под пятку оставь '+n/2+' п. Длина всей стопы ≈ '+r+' рядов. Для ленточного мыска убавляй 4 петли через ряд до половины, далее каждый ряд до 8 петель. Начни за '+Math.max(0,(n/8*3-2))+' рядов до конца. Пятку подбери отдельно.'
+ if(i===2)ans='Набери ≈ '+Math.max(8,4*rnd(a*c*.97/40))+' п. на одну руку. От запястья до конца ≈ '+r+' рядов. Отметь основание большого пальца на примерке. Клин и палец рассчитываются отдельно.'
+ if(i===3){let count=ceil(a/c);ans='Для ряда квадратных узлов нужно '+count*4+' рабочих концов. Нарежь '+count*2+' шнуров по '+ceil(2*b*d*1.1)+' см и сложи пополам. Запас 10%. Для второго ряда отложи по два крайних конца и вяжи узлы в шахматном порядке.'}
+ if(i===4){
+ let w=Math.max(a,b)/2+6
+ if(e>w-10||d>=c-4){$('result').textContent='Уменьши горловину или глубину проймы.';return}
+ ans='Свободный прямой топ с горловиной лодочкой. Два прямоугольника '+(w+2)+' × '+(c+4)+' см. Припуски по 1 см, низ 3 см. На каждом плече шов '+((w-e)/2).toFixed(1)+' см. Оставь по '+d+' см от плеча для пройм. Обработай открытые края бейкой. Проверь на макете, что проходит голова.'
+ $('extra').innerHTML='<button id="svg6">SVG 1:1</button>'
+ $('svg6').onclick=()=>file6(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="'+(w+4)+'cm" height="'+(c+12)+'cm" viewBox="0 0 '+(w+4)+' '+(c+12)+'"><g stroke="black" fill="none" stroke-width=".04"><rect x="1" y="1" width="'+(w+2)+'" height="'+(c+4)+'"/><path stroke-dasharray=".3 .2" d="M2 2h'+((w-e)/2)+'m'+e+' 0h'+((w-e)/2)+'M2 '+(2+d)+'v'+(c-d)+'m'+w+' 0v-'+(c-d)+'M2 '+(2+c)+'h'+w+'"/><rect x="1" y="'+(c+6)+'" width="5" height="5"/></g></svg>'],{type:'image/svg+xml'}),'top.svg')
+ }
+ if(i===5){let count=ceil(a/c)*ceil(b/c);ans=ceil(a/c)+' × '+ceil(b/c)+' = '+count+' мотивов. С запасом 10% ≈ '+ceil(count*d*1.1)+' г, или '+ceil(count*d*1.1/e)+' мотков.'}
+ $('result').textContent=ans;log6(title+' · '+ans)
+ }}
+function cloudCall(op,...args){return new Promise((ok,no)=>{let id=setTimeout(()=>no(Error()),9000);tg.CloudStorage[op](...args,(err,val)=>{clearTimeout(id);err?no(Error()):ok(val)})})}
+async function cloud6(push){
+ if(!live||!tg.CloudStorage||!tg.isVersionAtLeast('6.9'))return alert('Открой в Telegram или перенеси проект файлом.')
+ try{
+ let meta=await cloudCall('getItem','p6meta')
+ if(push){
+ if(!confirm('Заменить облачную копию в Telegram текущей схемой и прогрессом?'))return
+ let key=meta.startsWith('a')?'b':'a',v=JSON.stringify(P),n=Math.ceil(v.length/3300)
+ for(let i=0;i<n;i++)await cloudCall('setItem',key+'p6'+i,v.slice(i*3300,(i+1)*3300))
+ await cloudCall('setItem','p6meta',key+n);alert('Копия сохранена в Telegram.')
+ }else{
+ if(!/^[ab]\d{1,2}$/.test(meta))return alert('В облаке пока нет проекта.')
+ let keys=Array.from({length:Number(meta.slice(1))},(_,i)=>meta[0]+'p6'+i),data=await cloudCall('getItems',keys)
+ let file=new File([keys.map(k=>data[k]).join('')],'project.json')
+ $('import6').onchange({target:{files:[file]}})
+ }
+ }catch{alert('Облако недоступно. Перенеси проект файлом JSON.')}
+}
+$('studioNav').innerHTML='<button onclick="home()">Главная</button><button onclick="start6()">Фото</button><button onclick="library6()">Проекты</button><button onclick="account()">Профиль</button>'
+const langMap={}
+for(let line of `Жаккард|Stranded colourwork|ჟაკარდი
+Интарсия|Intarsia|ინტარსია
+Двойное вязание|Double knitting|ორმაგი ქსოვა
+Рельефный узор|Textured stitches|რელიეფური ნახატი
+Платочная вязка|Garter stitch|ორივე მხარეს წაღმა ქსოვა
+Жаккард по кругу|Circular colourwork|წრიული ჟაკარდი
+Вышивка по петлям|Duplicate stitch|თვლებზე ქარგვა
+Столбики без накида|Single crochet|დაბალი სვეტი
+Полустолбики с накидом|Half double crochet|ნახევარსვეტი
+Столбики с накидом|Double crochet|სვეტი ერთი ამოხვევით
+Гобелен крючком|Tapestry crochet|გობელენი
+Филейное|Filet crochet|ბადისებრი ქსოვა
+Мозаика крючком|Mosaic crochet|მოზაიკური ქსოვა
+Бабушкин квадрат|Granny square|ბებიის კვადრატი
+За заднюю полупетлю|Back loop only|უკანა ნახევართვალით
+Тунисское вязание|Tunisian crochet|ტუნისური ქსოვა
+Амигуруми крючком|Amigurumi|ამიგურუმი
+Игрушка спицами|Knitted toy|ნაქსოვი სათამაშო
+Кот|Cat|კატა
+Заяц|Bunny|კურდღელი
+Мишка|Bear|დათუნია
+Шопер|Tote bag|ჩანთა
+Наволочка с клапаном|Envelope pillowcase|ბალიშის პირი
+Юбка на резинке|Elastic waist skirt|ქვედაბოლო რეზინით
+Мешочек на шнурке|Drawstring pouch|ქისა
+Фартук на пояс|Waist apron|წინსაფარი
+Скатерть|Tablecloth|სუფრა
+Петли и ряды|Stitches and rows|თვლები და რიგები
+Размер полотна|Fabric dimensions|ნაქსოვის ზომა
+Расход пряжи|Yarn usage|ძაფის ხარჯი
+Раскрой ткани|Fabric layout|ქსოვილის გამოჭრა
+Стоимость работы|Work cost|სამუშაოს ფასი
+Бисер на станке|Loom beading|დაზგაზე მძივებით ქსოვა
+Алмазная мозаика|Diamond painting|ალმასის მოზაიკა
+Термомозаика|Fuse beads|თერმომოზაიკა
+Пэчворк по фото|Photo quilt|ქვილთი ფოტოდან
+Ширина готового изделия, см|Finished width, cm|მზა ნაწარმის სიგანე, სმ
+Высота готового изделия, см|Finished height, cm|მზა ნაწარმის სიმაღლე, სმ
+Высота без ушей, см|Height without ears, cm|სიმაღლე ყურების გარეშე, სმ
+Номер канвы Aida|Aida count|აიდას ნომერი
+Ширина рисунка, см|Design width, cm|ნახატის სიგანე, სმ
+Оттенков от 2 до 24|Shades 2–24|ფერები 2–24
+Количество цветов от 2 до 24|Colours 2–24|ფერების რაოდენობა 2–24
+Форма по шаблону|Template|თარგი
+Свой орнамент|Draw a pattern|საკუთარი ორნამენტი
+Схема по фото|Photo pattern|სქემა ფოტოდან
+Узоры|Patterns|ორნამენტები
+Подобрать бисер или пряжу|Match beads or yarn|მძივის ან ძაფის შერჩევა
+Главная|Home|მთავარი
+Фото|Photo|ფოტო
+Проекты|Projects|პროექტები
+Профиль|Profile|პროფილი
+Мастерская|Studio|სახელოსნო
+← В меню|← Home|← მთავარი
+Из фото в схему|Photo to pattern|ფოტოდან სქემამდე
+Выбрать фото →|Choose photo →|აირჩიე ფოტო →
+Рисовать|Draw|ხატვა
+Новые техники|More crafts|სხვა ტექნიკები
+Мои проекты|My projects|ჩემი პროექტები
+Тарифы|Plans|ტარიფები
+Инструменты|Tools|ხელსაწყოები
+Спицы|Knitting|ქსოვა ჩხირებით
+Крючок|Crochet|ყაისნაღი
+Игрушки|Toys|სათამაშოები
+Вышивка крестиком|Cross stitch|ჯვარედინი ქარგვა
+Мозаика и бисер|Mosaic & beads|მოზაიკა და მძივები
+Шитьё и выкройки|Sewing|კერვა
+Калькуляторы|Calculators|კალკულატორები
+Счётчик рядов|Row counter|რიგების მთვლელი
+7 техник|7 techniques|7 ტექნიკა
+10 техник|10 techniques|10 ტექნიკა
+Кот, мишка, заяц|Cat, bear, bunny|კატა, დათვი, კურდღელი
+Канва Aida|Aida cloth|აიდა
+4 вида схем|4 pattern types|4 სახის სქემა
+6 выкроек|6 patterns|6 თარგი
+Пряжа, ткань, цена|Yarn, fabric, cost|ძაფი, ქსოვილი, ფასი
+Сохранение рядов|Local progress|რიგების შენახვა
+Фото в схему|Photo to pattern|ფოტოდან სქემამდე
+Техника|Technique|ტექნიკა
+Ширина в клетках|Width in cells|სიგანე უჯრებში
+Цветов|Colours|ფერები
+Удалить однотонный фон от краёв|Remove plain background from edges|ერთფეროვანი ფონის წაშლა კიდეებიდან
+Оставить|Keep|დატოვება
+Мягко|Gentle|მსუბუქად
+Сильнее|Strong|ძლიერად
+Да|Yes|დიახ
+Нет|No|არა
+Убрать одиночные клетки|Remove isolated cells|ცალკეული უჯრების ამოღება
+Построить схему|Create pattern|სქემის შექმნა
+Фото обрабатывается на устройстве. Здесь можно создать цветную сетку без отправки в чат.|Your image stays on this device. No chat upload needed.|ფოტო მუშავდება მოწყობილობაზე. ჩატში გაგზავნა საჭირო არაა.
+Моя мастерская|My studio|ჩემი სახელოსნო
+Открытый тест. Все функции доступны на каждом тарифе. Без лимитов, платежей и автопродления. Выбор сохраняется на этом устройстве.|Open beta. All features are free on every plan. No limits, payments or renewals. Choice saved locally.|ღია ტესტი. ყველა ფუნქცია უფასოა. ლიმიტის, გადახდისა და ავტომატური განახლების გარეშე. არჩევანი ინახება მოწყობილობაზე.
+Выбрать|Select|არჩევა
+✓ Выбран|✓ Selected|✓ არჩეული
+Сменить тему|Toggle theme|თემის შეცვლა
+История|History|ისტორია
+Очистить историю|Clear history|ისტორიის გასუფთავება
+Сохранить|Save|შენახვა
+Кисть|Brush|ფუნჯი
+Ластик|Eraser|საშლელი
+Отмена|Undo|უკან
+Заменить выбранный цвет|Replace selected colour|არჩეული ფერის შეცვლა
+Материалы и время|Materials and time|მასალა და დრო
+PDF схемы|Pattern PDF|სქემის PDF
+Файл проекта|Project file|პროექტის ფაილი
+В облако|Save to cloud|ღრუბელში შენახვა
+Из облака Telegram|Load from Telegram|Telegram-იდან ჩატვირთვა
+Все|All|ყველა
+★ Избранное|★ Favourites|★ რჩეულები
+Галерея узоров|Pattern gallery|ორნამენტები
+Звезда|Star|ვარსკვლავი
+Шахматка|Checks|უჯრები
+Фенечка|Bracelet|სამაჯური
+Открыть|Open|გახსნა
+Удалить|Delete|წაშლა
+Узор|Pattern|ორნამენტი
+Свитер|Sweater|სვიტერი
+Футболка|T-shirt|მაისური
+Сумка|Bag|ჩანთა
+Подушка|Pillow|ბალიში
+Вязание|Knitting|ქსოვა
+Крестик|Cross stitch|ჯვარედინი
+Бисер|Beads|მძივები
+Плед|Blanket|პლედი
+Гладь|Satin stitch|სწორი ქარგვა
+Ковровая вышивка|Punch needle|ხალიჩის ქარგვა
+Шапка|Hat|ქუდი
+Носки|Socks|წინდები
+Варежки|Mittens|ხელთათმანები
+Макраме|Macrame|მაკრამე
+Топ без рукавов|Sleeveless top|უმკლავო ზედა
+Материалы для пледа|Blanket supplies|პლედის მასალა
+Рассчитать|Calculate|გამოთვლა
+Выбери вариант|Choose an option|აირჩიე ვარიანტი
+Передать в бот →|Send to bot →|ბოტში გაგზავნა →
+Проверить параметры|Check settings|პარამეტრების შემოწმება
+Открыть фоторедактор|Open photo editor|ფოტორედაქტორი
+Ширина, см|Width, cm|სიგანე, სმ
+Высота, см|Height, cm|სიმაღლე, სმ
+Петель в 10 см по ширине|Stitches per 10 cm|თვლები 10 სმ-ზე
+Рядов в 10 см по высоте|Rows per 10 cm|რიგები 10 სმ-ზე
+Цветов от 2 до 12|Colours 2–12|ფერები 2–12
+← Ряд|← Row|← რიგი
+Ряд →|Row →|რიგი →
+Сбросить|Reset|განულება`.split('\n')){let parts=line.split('|');langMap[parts[0]]=parts[lang==='en'?1:2]}
+if(lang!=='ru'){
+ document.documentElement.lang=lang
+ function tr6(){
+ let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n
+ while(n=w.nextNode()){let t=n.textContent.trim();if(!Object.hasOwn(langMap,t)||['SCRIPT','STYLE'].includes(n.parentNode.tagName))continue
+ if(n.parentNode.tagName==='OPTION'&&!n.parentNode.hasAttribute('value'))n.parentNode.value=t
+ n.textContent=langMap[t]}
+ }
+ new MutationObserver(tr6).observe(document.body,{subtree:true,childList:true});tr6()
+}
 home()
 </script></html>

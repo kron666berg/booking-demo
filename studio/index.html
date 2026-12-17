@@ -1528,6 +1528,82 @@ const upstreamStock211=stock9;
 stock9=function(i){upstreamStock211(i);if(!(i>=0)){const h=main.querySelector('h1');if(h){const b=document.createElement('button');b.type='button';b.textContent='Свяжем из того, что есть';b.onclick=()=>openProjectTool211('leftovers');h.after(b);}}};
 Object.assign(routes7,{home,projects:library6,stock:stock9,tools:()=>openProjectTool211(),schemes:()=>openProjectTool211('schemes'),rescue:()=>openProjectTool211('rescue'),leftovers:()=>openProjectTool211('leftovers'),together:()=>openProjectTool211('together')});
 
+
+/* Local amigurumi templates 2.4.1; no server calls or changes to stored projects. */
+const toy241Names={grinch:'Гринч',fox:'Лиса',ginger:'Пряник из «Шрека»'};
+function toy241Build(key, gauge, rowGauge, sample){
+ if(!Object.hasOwn(toy241Names,key)||![gauge,rowGauge,sample].every(Number.isFinite)||gauge<5||gauge>60||rowGauge<5||rowGauge>80||sample<0||sample>100)throw Error('Проверь плотность и вес образца.');
+ const parts=[];
+ function part(name,qty,color,profile,finish,changes={}){
+  const rows=[];let prev=0;
+  for(const n of profile){
+   let op;
+   if(!prev)op=n+' сбн в кольцо амигуруми';
+   else if(n===prev)op=n+' сбн';
+   else {
+    const d=Math.abs(n-prev),inc=n>prev,base=prev-(inc?d:2*d);
+    if(base<0)throw Error('Неверная геометрия');
+    if(base%d===0){const m=base/d;op=m?'('+m+' сбн, '+(inc?'пр':'уб')+') × '+d:d+' '+(inc?'пр':'уб');}
+    else {const q=Math.floor(base/d),rem=base%d;op=Array.from({length:d},(_,i)=>{const m=q+(i<rem?1:0);return (m?m+' сбн, ':'')+(inc?'пр':'уб')}).join(', ');}
+   }
+   rows.push({n,op,color:changes[rows.length+1]|| (rows.at(-1)?.color||color)});prev=n;
+  }
+  parts.push({name,qty,rows,finish});
+ }
+ const ball=(max,straight)=>{let a=[];for(let n=6;n<=max;n+=6)a.push(n);a.push(...Array(straight).fill(max));for(let n=max-6;n>=6;n-=6)a.push(n);return a;};
+ const tube=(max,straight,end=6)=>{let a=[6];for(let n=12;n<=max;n+=6)a.push(n);a.push(...Array(straight).fill(max));for(let n=max-6;n>=end;n-=6)a.push(n);return a;};
+ let assembly, height;
+ if(key==='grinch'){
+  part('Голова',1,'зелёный',[6,12,18,24,30,36,36,36,36,30,30,24,24,18,12,6],'Набей, стяни отверстие. Широкая часть — щёки, узкая — верх; разверни при сборке.');
+  part('Туловище',1,'красный',[6,12,18,24,30,36,36,36,30,30,24,24,18,18,12,6],'Набей и закрой; широкая часть снизу.',{3:'белый',4:'красный',14:'белый'});
+  part('Рука',2,'зелёный',[6,12,12,12,6,6,6,6,6,6,6,6],'Набей только ладонь, сплющи открытый край, пришей.',{6:'белый',7:'красный'});
+  part('Нога',2,'зелёный',[6,12,12,12,12,6,6,6,6],'Набей стопу, оставь край для пришивания.');
+  part('Нос',1,'зелёный',[6,12,12,6],'Слегка набей и пришей.');
+  part('Колпак',1,'красный',[6,6,6,12,12,18,18,24,24,30,36,36],'Не набивай; открытый край надень на голову и закрепи.',{11:'белый'});
+  part('Помпон',1,'белый',ball(12,1),'Набей и стяни; пришей к кончику колпака.');
+  assembly='Пришей голову к шее, ноги снизу, руки по бокам. Нос размести между глазами. Вышей жёлтые глаза, чёрные зрачки, наклонные брови и хитрую улыбку. Пальцы обозначь зелёной нитью на ладонях. Колпак слегка согни и закрепи. Для детской игрушки используй вышивку вместо съёмных деталей.';
+  height=16+16+9-3;
+ }else if(key==='fox'){
+  part('Голова',1,'рыжий',ball(36,5),'Набей и стяни.');
+  part('Туловище',1,'рыжий',[6,12,18,24,30,30,30,30,30,24,24,18,18,12,6],'Набей и стяни.');
+  part('Мордочка',1,'белый',[6,6,12,12,18,18,24],'Слегка набей, открытый край пришей к лицу; первый круг — кончик носа.');
+  part('Ухо',2,'рыжий',[6,6,12,12,18,18],'Не набивай, сложи в плоский треугольник и пришей открытым краем.');
+  part('Передняя лапа',2,'тёмно-коричневый',[6,12,12,6,6,6,6,6,6,6],'Набей нижнюю половину, пришей открытым краем.',{5:'рыжий'});
+  part('Задняя лапа',2,'тёмно-коричневый',[6,12,18,18,12,12,12,6],'Набей и пришей.',{5:'рыжий'});
+  part('Хвост',1,'белый',[6,12,18,24,24,30,30,30,30,24,24,18,18,12,6,6],'Набивай умеренно, оставь открытый край для пришивания.',{6:'рыжий'});
+  assembly='Пришей голову к туловищу, белую мордочку спереди, уши симметрично сверху, лапы по бокам и снизу. Хвост закрепи сзади у основания. Вышей чёрный нос и глаза, белую грудку можно обозначить вышивкой, внутреннюю часть ушей — кремовой нитью.';
+  height=16+15+8-3;
+ }else{
+  part('Голова',1,'пряничный',[6,12,18,24,30,30,30,30,24,18,12,6],'Набей умеренно, слегка сплющи, стяни.');
+  part('Туловище',1,'пряничный',[6,12,18,24,30,30,30,30,30,30,24,18,12,6],'Набей тонким слоем, сплющи и стяни.');
+  part('Рука',2,'пряничный',[6,12,12,12,12,12,12,12,12,6],'Набей слегка; сплющи край и пришей.',{3:'белый',4:'пряничный'});
+  part('Нога',2,'пряничный',[6,12,18,18,12,12,12,12,6],'Набей слегка, сплющи край и пришей.',{4:'белый',5:'пряничный'});
+  assembly='Собери голову, туловище, руки и ноги в форме пряничного человечка. Белой нитью вышей волнистую глазурь по краям конечностей и улыбку, голубой — глаза, красной — рот, фиолетовой — две пуговицы. Декор вышивай, не приклеивай. Для плоского вида не переполняй детали наполнителем.';
+  height=12+14+9-3;
+ }
+ const colors={};let total=0;
+ for(const p of parts)for(const r of p.rows){colors[r.color]=(colors[r.color]||0)+r.n*p.qty;total+=r.n*p.qty;}
+ const out=['Петелька • рядовая схема • амигуруми','Игрушка: '+toy241Names[key], 'Плотность: '+gauge+' сбн и '+rowGauge+' рядов в 10 см.', 'Ориентир высоты без ушей/колпака: '+(height*10/rowGauge).toFixed(1)+' см. Реальный размер зависит от набивки, пряжи и формы.', 'Материалы: пряжа указанных цветов, крючок под плотность, наполнитель, маркер, игла, нити для вышивки.', 'Вязать по спирали, без соединительных столбиков. сбн — столбик без накида; пр — два сбн в одну петлю; уб — два сбн вместе. Меняй цвет на последнем протягивании предыдущего круга.', 'Всего рабочих столбиков по итогам рядов: '+total+'.', ...Object.entries(colors).map(([c,n])=>c+': '+n+' сбн'+(sample>0?' • ориентир '+(n*sample/(gauge*rowGauge)*1.2).toFixed(1)+' г с запасом 20%':'')), 'Расход по весу образца приблизительный, декор и швы потребуют дополнительных нитей.'];
+ for(const p of parts){out.push('', 'Деталь: '+p.name+' × '+p.qty);p.rows.forEach((r,i)=>{if(!i||r.color!==p.rows[i-1].color)out.push('Цвет: '+r.color);out.push((i+1)+' ряд: '+r.op+' = '+r.n+' п.');});out.push(p.finish);}
+ out.push('', 'Сборка',assembly,'Шаблон экспериментальный: арифметика рядов проверяется программно, физическое вязание и итоговое сходство пока не проверены.');
+ return {text:out.join('\n'),parts,total};
+}
+function toy241Page(){
+ stop9();page('<h1>Амигуруми · новые игрушки</h1><p>Три самостоятельных шаблона. Схема создаётся прямо на устройстве, без отправки в бот.</p><form id="toy241Form"><label>Игрушка<select id="toy241Kind"><option value="grinch">Гринч</option><option value="fox">Лиса</option><option value="ginger">Пряник из «Шрека»</option></select></label><label>СБН в 10 см<input id="toy241Gauge" type="number" min="5" max="60" value="20" required></label><label>Рядов в 10 см<input id="toy241Rows" type="number" min="5" max="80" value="24" required></label><label>Вес образца 10 × 10 см, г (0 — без расчёта)<input id="toy241Weight" type="number" min="0" max="100" step="0.1" value="0" required></label><button class="cta" type="submit">Создать схему</button></form><p>Для изменения размера выбери другую толщину пряжи и крючок, затем измерь плотность. Геометрия шаблона фиксирована.</p><div id="toy241Result"></div><button onclick="openTool(2)">← Игрушки</button>');heading7(2);
+ $('toy241Form').onsubmit=e=>{e.preventDefault();const result=$('toy241Result');result.replaceChildren();try{
+  const key=$('toy241Kind').value,p=toy241Build(key,Number($('toy241Gauge').value),Number($('toy241Rows').value),Number($('toy241Weight').value));
+  const audit=auditPetelka11(p.text,'rows');if(audit.issues.length||checkPetelkaPattern(p.text).some(r=>r.status==='unverified'))throw Error('Внутренняя проверка не прошла.');
+  const status=document.createElement('p');status.textContent='✓ Арифметика рядов сходится. Физическое вязание не проверено.';
+  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55';pre.textContent=p.text;
+  const dl=document.createElement('button');dl.textContent='Скачать TXT';dl.onclick=()=>file6(new Blob([p.text],{type:'text/plain;charset=utf-8'}),'petelka-'+key+'.txt');
+  const check=document.createElement('button');check.textContent='Проверить и расшифровать';check.onclick=()=>patternReview11(p.text,'rows');
+  result.append(status,dl,check,pre);
+ }catch(err){result.textContent=err.message;}};
+}
+const toy241OldOpen=openTool;
+openTool=function(i){toy241OldOpen(i);if(i===2){const b=document.createElement('button');b.type='button';b.className='cta';b.textContent='Новые амигуруми: Гринч, Лиса, Пряник';b.onclick=toy241Page;main.append(b);}};
+routes7.amigurumi=toy241Page;
+
 const tab7=new URLSearchParams(location.search).get('tab')
 Object.hasOwn(routes7,tab7)?routes7[tab7]():home()
 </script></html>

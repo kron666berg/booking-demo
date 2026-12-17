@@ -1594,15 +1594,32 @@ function toy241Build(key, gauge, rowGauge, sample){
  return {text:out.join('\n'),parts,total};
 }
 function toy241Page(selected){
- stop9();page('<h1>Амигуруми · новые игрушки</h1><p>Три самостоятельных шаблона. Схема создаётся прямо на устройстве, без отправки в бот.</p><form id="toy241Form"><label>Игрушка<select id="toy241Kind"><option value="grinch">Гринч</option><option value="fox">Лиса</option><option value="ginger">Пряник из «Шрека»</option></select></label><label>СБН в 10 см<input id="toy241Gauge" type="number" min="5" max="60" value="20" required></label><label>Рядов в 10 см<input id="toy241Rows" type="number" min="5" max="80" value="24" required></label><label>Вес образца 10 × 10 см, г (0 — без расчёта)<input id="toy241Weight" type="number" min="0" max="100" step="0.1" value="0" required></label><button class="cta" type="submit">Создать схему</button></form><p>Для изменения размера выбери другую толщину пряжи и крючок, затем измерь плотность. Геометрия шаблона фиксирована.</p><div id="toy241Result"></div><button onclick="openTool(2)">← Игрушки</button>');heading7(2);
+ stop9();page('<h1>Амигуруми · новые игрушки</h1><p>Три самостоятельных шаблона. Схема создаётся прямо на устройстве, без отправки в бот.</p><form id="toy241Form"><label>Игрушка<select id="toy241Kind"><option value="grinch">Гринч</option><option value="fox">Лиса</option><option value="ginger">Пряник из «Шрека»</option></select></label><label>Название пряжи<input id="tyName" list="tyList" maxlength="80" placeholder="Например, YarnArt Jeans"></label><datalist id="tyList"></datalist><div class="flex"><label>Число мотков<input id="tyCount" type="number" min="0.01" step="any" placeholder="2"></label><label>Крючок, мм<input id="tyHook" inputmode="decimal" maxlength="6" placeholder="2,5"></label></div><p id="tyHint" aria-live="polite">Введи плотность по образцу или выбери пряжу и укажи крючок.</p><label>СБН в 10 см<input id="toy241Gauge" type="number" min="5" max="60" step="any" placeholder="20" required></label><label>Рядов в 10 см<input id="toy241Rows" type="number" min="5" max="80" step="any" placeholder="24" required></label><label>Вес образца 10 × 10 см, г (0 — без расчёта)<input id="toy241Weight" type="number" min="0" max="100" step="0.1" value="0" required></label><button class="cta" type="submit">Создать схему</button></form><p>Для изменения размера выбери другую толщину пряжи и крючок, затем измерь плотность. Геометрия шаблона фиксирована.</p><div id="toy241Result"></div><button onclick="openTool(2)">← Игрушки</button>');heading7(2);
  if(typeof selected==='string'&&Object.hasOwn(toy241Names,selected))$('toy241Kind').value=selected;
+ const yarn=$('tyName'),hook=$('tyHook'),count=$('tyCount'),hint=$('tyHint'),fields=[$('toy241Gauge'),$('toy241Rows')];
+ // Yarnspirations single crochet swatches per 10 cm: hook, stitches, rows.
+ const catalog=[['Bernat Blanket',8,7,8],['Red Heart Super Saver',5.5,12,15],['Caron Simply Soft',5,13,14],['Lily Sugar’n Cream Ombres',5,13,14],['YarnArt Jeans'],['Himalaya Dolphin Baby'],['Alize Cotton Gold'],['YarnArt Dolce']];
+ for(const [name,mm] of catalog)$('tyList').append(new Option(mm?mm+' мм':'Свой образец',name));
+ const manual=new Set();
+ function refreshGauge(){
+  const mm=hook.value.trim().replace(',','.');
+  hook.setCustomValidity(!hook.value||(/^\d+(\.\d+)?$/.test(mm)&&+mm>0)?'':'Укажи размер в мм, например 2,5');
+  const entry=catalog.find(([name])=>name.toLowerCase()===yarn.value.trim().toLowerCase());
+  const match=entry?.[1]===Number(mm);
+  fields.forEach((f,i)=>{if(!manual.has(f))f.value=match?entry[i+2]:''});
+  hint.textContent=match?'Ориентир производителя — '+entry[2]+' СБН × '+entry[3]+' рядов. Для игрушки уточни по образцу.'+(manual.size?' Ручные значения сохранены.':''):
+   (entry?.[1]?'В справочнике есть данные для крючка '+entry[1]+' мм. ':'')+'Укажи свою плотность на 10 × 10 см.';
+ }
+ yarn.oninput=hook.oninput=refreshGauge;
+ for(const f of fields)f.oninput=()=>{manual.add(f);hint.textContent='Используем значения из полей ниже.'};
  $('toy241Form').oninput=()=>$('toy241Result').replaceChildren();
  $('toy241Form').onsubmit=e=>{e.preventDefault();const result=$('toy241Result');result.replaceChildren();try{
   const key=$('toy241Kind').value,p=toy241Build(key,Number($('toy241Gauge').value),Number($('toy241Rows').value),Number($('toy241Weight').value));
   const audit=auditPetelka11(p.text,'rows');if(audit.issues.length||checkPetelkaPattern(p.text).some(r=>r.status==='unverified'))throw Error('Внутренняя проверка не прошла.');
   const status=document.createElement('p');status.textContent='✓ Арифметика рядов сходится. Физическое вязание не проверено.';
-  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55';pre.textContent=p.text;
-  const dl=document.createElement('button');dl.textContent='Скачать TXT';dl.onclick=()=>file6(new Blob([p.text],{type:'text/plain;charset=utf-8'}),'petelka-'+key+'.txt');
+  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.55';const info=[yarn.value.trim()&&'Пряжа: '+yarn.value.trim(),count.value&&'Мотков: '+count.value,hook.value&&'Крючок: '+hook.value+' мм'].filter(Boolean).join(' · ');
+  const printable=p.text+(info?'\n\n'+info:'');pre.textContent=printable;
+  const dl=document.createElement('button');dl.textContent='Скачать TXT';dl.onclick=()=>file6(new Blob([printable],{type:'text/plain;charset=utf-8'}),'petelka-'+key+'.txt');
   const check=document.createElement('button');check.textContent='Проверить и расшифровать';check.onclick=()=>patternReview11(p.text,'rows');
   result.append(status,dl,check,pre);
  }catch(err){result.textContent=err.message;}};

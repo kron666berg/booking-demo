@@ -473,6 +473,14 @@ progress{width:100%;accent-color:#d85c44}
 #start button:not(#friend9){margin-right:4px}
 #start h1{line-height:1.02}
 @media(max-width:365px){#start #friend9{right:1%!important;width:30%!important;top:38%!important}#start button:not(#friend9){padding:9px 7px;font-size:11px}}
+.petStart10{margin:12px 0;display:grid;gap:7px}.petStart10>button{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.pair10{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.pair10 button{white-space:normal;font-size:14px}
+.pet10{max-width:100%;overflow-wrap:anywhere}.pet10 h2{font-size:18px;margin:.35em 0}.pet10 label{white-space:normal}
+.pet10 textarea{display:block;box-sizing:border-box;width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #967c64;font:inherit;font-size:16px;background:#fffaf1;color:#23342b}
+body.dark .pet10 textarea{background:#26463b;color:#fff;border-color:#577b6f}
+.pet10 :is(input,select){box-sizing:border-box;width:100%;max-width:100%;font-size:16px}
+.pet10 output,.pet10 progress{display:block;width:100%;margin:8px 0}.pet10 [hidden]{display:none!important}
+.pet10 .result10{border-inline-start:4px solid #ae845b}.pet10 .result10.ok{border-inline-start-color:#4f9274}.pet10 .result10.mismatch{border-inline-start-color:#c1563a}
 </style><script>const query9=new URLSearchParams(location.search),look9=query9.get('look'),rev9=Number(query9.get('rev')),last9=read('theme9',{rev:-1,name:'winter'})
 if(['classic','winter'].includes(look9)&&rev9>=last9.rev){last9.rev=rev9;last9.name=look9;write('theme9',last9)}
 const winter9=last9.name==='winter'
@@ -637,6 +645,228 @@ function wear9(i){
 let profile9=account
 account=function(){profile9();main.insertAdjacentHTML('afterbegin','<div class="nav9"><button onclick="room9()">Моя комната</button><button onclick="stock9()">Пряжа</button><button onclick="club9()">Клуб</button></div>')}
 routes7.plans=routes7.settings=account
+
+/* Deterministic check for the supported Russian stitch notation. */
+function checkPetelkaPattern(source) {
+  const basic = /^(?:(\d+)\s*)?(?:лиц(?:ев(?:ая|ые|ых))?|изн(?:аночн(?:ая|ые|ых))?|сбн|ссн|пссн)\.?$/u;
+  const inc = /^(?:(\d+)\s*)?(?:пр|прибавк[аи]|прибавок)\.?$/u;
+  const dec = /^(?:(\d+)\s*)?(?:уб|убавк[аи]|убавок)\.?$/u;
+  const together = /^(?:(\d+)\s*[×xх*]\s*)?2\s+(?:п(?:етли)?\.?\s+)?вместе(?:\s+(?:лиц|изн)\.?)?$/u;
+  const repeat = /^\s*(?:(?:[×xх*]\s*(\d+))(?:\s+раз(?:а)?)?|(\d+)\s+раз(?:а)?)/u;
+  const integer = s => { const n = Number(s); if (!Number.isInteger(n) || n<1 || n>10000) throw Error(); return n; };
+  function count(s, depth=0) {
+    if (!s.trim() || depth>8) throw Error();
+    let total=0, i=0;
+    for (;;) {
+      i+=s.slice(i).match(/^\s*/u)[0].length;
+      let value,m;
+      const close=s[i]==="(" ? ")" : s[i]==="[" ? "]" : null;
+      if (close) {
+        const stack=[close]; let j=i+1;
+        for (;j<s.length && stack.length;j++) {
+          const c=s[j];
+          if (c==="(" || c==="[") stack.push(c==="(" ? ")" : "]");
+          if ((c===")" || c==="]") && c!==stack.pop()) throw Error();
+        }
+        if (stack.length || !(m=s.slice(j).match(repeat))) throw Error();
+        value=count(s.slice(i+1,j-1),depth+1)*integer(m[1]||m[2]); i=j+m[0].length;
+      } else {
+        const token=s.slice(i).split(/[,;+]/u,1)[0]; i+=token.length;
+        const t=token.trim();
+        if ((m=t.match(basic))) value=integer(m[1]||1);
+        else if ((m=t.match(inc))) value=2*integer(m[1]||1);
+        else if ((m=t.match(dec)) || (m=t.match(together))) value=integer(m[1]||1);
+        else throw Error();
+      }
+      total+=value; if (total>1000000) throw Error();
+      i+=s.slice(i).match(/^\s*/u)[0].length;
+      if (i===s.length) return total;
+      if (!/[,;+]/u.test(s[i])) throw Error();
+      i++;
+    }
+  }
+  return String(source).split(/\r?\n/).flatMap((line,index)=>{
+    if (!line.trim()) return [];
+    const s=line.trim().toLowerCase().replace(/ё/g,"е");
+    const header=s.match(/^(?:(?:ряд|круг)\s*(\d+)|(\d+)(?:-?(?:й|ый))?(?:\s*(?:ряд|круг))?)\s*[:.—–-]\s*(.+)$/u);
+    const info={line:index+1,row:header?Number(header[1]||header[2]):null};
+    const unverified={...info,status:"unverified",message:"Не удалось разобрать строку. Укажи номер, раздели действия запятыми и пометь повторы: «1 ряд: (1 сбн, 1 прибавка) × 3 = 9 п.»"};
+    if(!header||s.length>1000) return [unverified];
+    const b=header[3], tail=b.match(/(?:=|[,;]?\s*итого\s*:?)\s*(\d+)\s*(?:п(?:ет(?:ля|ли|ель))?\.?)?$/u);
+    try {
+      const actual=count((tail?b.slice(0,tail.index):b).trim()),expected=tail?integer(tail[1]):null;
+      const status=expected===null?"counted":actual===expected?"ok":"mismatch";
+      return [{...info,status,actual,expected,message:status==="mismatch"?`Указано ${expected} п., а по действиям получается ${actual}. Проверь повторы, прибавки и убавки.`:status==="ok"?`Итог сходится: ${actual} п.`:`По действиям получается ${actual} п. Добавь «= … п.», чтобы сравнить с заявленным числом.`}];
+    } catch { return [unverified]; }
+  });
+}
+if (typeof module==="object" && module.exports) module.exports=checkPetelkaPattern;
+
+// PetelkaStudio: starter project, pattern checker, and stash matching.
+const starterName10='Первая подставка крючком';
+const starterKey10=uid9+'.starter10';
+const starterRows10=16, starterStitches10=16;
+const starterCsv10=Array.from({length:starterRows10},(_,i)=>`Ряд ${i+1}: ${starterStitches10} сбн = ${starterStitches10} п.`).join('\n');
+const starterNotes10=[
+ 'Понадобятся гладкая хлопковая пряжа, крючок по этикетке, ножницы и игла для концов.',
+ 'Набери 17 воздушных петель. Для первого столбика введи крючок во вторую петлю от крючка.',
+ 'Ряд 1: провяжи 16 столбиков без накида. Пересчитай столбики.',
+ 'Ряды 2–16: сделай 1 воздушную петлю подъёма, поверни работу и провяжи 16 столбиков без накида. Петля подъёма в счёт не входит.',
+ 'После 16-го ряда обрежь нить, протяни хвостик через последнюю петлю и спрячь концы. Размер зависит от плотности вязания.'
+];
+const starterState10=()=>{
+ const a=read(starterKey10,{});
+ return { step:Number.isInteger(a?.step)?Math.max(0,Math.min(3,a.step)):0, rows:Number.isInteger(a?.rows)?Math.max(0,Math.min(starterRows10,a.rows)):0, saved:a?.saved===true };
+};
+function changeStarter10(fn){
+ const s=starterState10(); fn(s);
+ if(write(starterKey10,s)) { if(s.rows>0) task9('row'); starter10(); }
+}
+function downloadStarter10(){
+ const s=starterState10(), txt=[starterName10,'',...starterNotes10,'',starterCsv10,'',`Отмечено рядов: ${s.rows} из ${starterRows10}`].join('\r\n');
+ file6(new Blob(['\ufeff',txt],{type:'text/plain;charset=utf-8'}),'petelka-podstavka.txt');
+}
+function starter10(){
+ stop9(); const s=starterState10();
+ const rendered=[
+  `<h2>1. Подбери материалы</h2><p>${starterNotes10[0]}</p><p>Размер не фиксирован: чем толще нить и свободнее вязание, тем крупнее подставка.</p><button id="starterYarn10">Проверить запасы пряжи</button><button id="starterNext10" class="cta">Материалы готовы</button>`,
+  `<h2>2. Набери цепочку</h2><p>${starterNotes10[1]}</p><button id="starterNext10" class="cta">Цепочка готова</button>`,
+  `<h2>3. Вяжи по рядам</h2><p>${s.rows===0?starterNotes10[2]:starterNotes10[3]}</p><label for="starterProgress10">Готово рядов: ${s.rows} из ${starterRows10}</label><progress id="starterProgress10" value="${s.rows}" max="${starterRows10}"></progress><div class="bar"><button id="undoRow10" ${s.rows===0?'disabled':''}>Отменить ряд</button><button id="doneRow10" class="cta">Отметить ряд ${s.rows+1}</button></div>`,
+  `<h2>4. Закрепи нить</h2><p>${starterNotes10[4]}</p><p>Готово рядов: ${s.rows} из ${starterRows10}</p><button id="undoRow10">Вернуться на ряд</button>`
+ ][s.step];
+ page(`<div class="pet10"><h1>${starterName10}</h1><p>Столбики без накида · 16 петель × 16 рядов</p><div class="card">${rendered}</div><div class="bar"><button id="saveStarter10">${s.saved?'✓ В «Моих проектах»':'Сохранить в «Мои проекты»'}</button><button id="downloadStarter10">Скачать схему TXT</button></div><p>Шаг и отметки рядов сохраняются на этом устройстве.</p><div class="bar"><button onclick="startHub10()">← Первый проект</button><button onclick="patternReview10(starterCsv10)">Проверить схему</button></div></div>`);
+ heading7(6);
+ if($('starterYarn10')) $('starterYarn10').onclick=()=>yarnFit10('starter');
+ if($('starterNext10')) $('starterNext10').onclick=()=>changeStarter10(v=>v.step++);
+ if($('doneRow10')) $('doneRow10').onclick=()=>changeStarter10(v=>{v.rows=Math.min(starterRows10,v.rows+1); if(v.rows===starterRows10)v.step=3;});
+ if($('undoRow10')) $('undoRow10').onclick=()=>changeStarter10(v=>{v.rows=Math.max(0,v.rows-1);v.step=2;});
+ $('saveStarter10').onclick=()=>{ const v=starterState10();if(!v.saved&&write(starterKey10,{...v,saved:true})){task9('save');starter10();msg7(6,'Подставка в «Моих проектах»');}else if(v.saved)library6(); };
+ $('downloadStarter10').onclick=downloadStarter10;
+}
+function startHub10(){
+ stop9();const s=starterState10();
+ page(`<div class="pet10"><h1>Мой первый проект</h1><p>Выбери, с чего начать. Клубок подскажет следующий шаг.</p>
+ <div class="card"><h2>Подставка крючком</h2><p>Цепочка, 16 рядов и готовая текстовая схема.</p><button class="cta" onclick="starter10()">${s.step||s.saved?'Продолжить подставку':'Начать с Клубком'}</button></div>
+ <div class="card"><h2>Схема из фото</h2><p>Выбери картинку, преврати её в сетку и сохрани в проектах.</p><button onclick="start6()">Выбрать фото</button></div>
+ <div class="card"><h2>Продолжить свою работу</h2><p>Открой сохранённую схему или перенеси её из файла.</p><button onclick="library6()">Мои проекты</button></div></div>`);
+ heading7(6);
+}
+function patternReview10(initial=''){
+ stop9();
+ page(`<div class="pet10"><h1>Проверь мою схему</h1><p>Считаю петли по тексту на этом устройстве. Схему никуда не отправляю.</p>
+ <details><summary>Как записать схему</summary><p>Один ряд на строку. Поддерживаются лиц., изн., сбн, ссн, пссн, простые прибавки (2 из одной), убавки и «2 вместе». Для повторов: (1 сбн, 1 прибавка) × 3. Добавь «= 9 п.», чтобы сверить итог.</p><p>Проверка не сверяет плотность, порядок работы и переход между рядами. Петлю подъёма, если она не входит в счёт, указывай отдельно вне проверяемого текста.</p></details>
+ <form id="patternForm10"><label>Текст рядов<textarea id="patternText10" maxlength="12000" rows="7" spellcheck="false" placeholder="Ряд 1: 6 сбн = 6 п."></textarea></label><div class="bar"><button class="cta">Проверить</button><button id="samplePattern10" type="button">Подставить пример</button></div></form>
+ <div id="patternResult10" aria-live="polite"></div></div>`);
+ heading7(1);
+ const input=$('patternText10'), output=$('patternResult10');
+ function show(){
+  const text=input.value.trim();
+  if(!text){output.textContent='Вставь хотя бы один ряд. Если не знаешь формат, нажми «Подставить пример».';return;}
+  const checks=checkPetelkaPattern(text);
+  if(checks.length>120){output.textContent='Проверяю до 120 непустых строк за раз. Разбей схему на части.';return;}
+  const group={ok:0,counted:0,mismatch:0,unverified:0};
+  output.replaceChildren();
+  const recap=document.createElement('p');output.append(recap);
+  for(const r of checks){
+   group[r.status]++;
+   const d=document.createElement('div');d.className='card result10 '+r.status;
+   const b=document.createElement('b');b.textContent=(r.row===null?`Строка ${r.line}`:`Ряд ${r.row} · строка ${r.line}`);
+   const p=document.createElement('p');p.textContent=r.message;d.append(b,p);output.append(d);
+  }
+  recap.textContent=`Сходится: ${group.ok} · Расхождения: ${group.mismatch} · Без заявленного итога: ${group.counted} · Не разобрано: ${group.unverified}`;
+ }
+ $('patternForm10').onsubmit=e=>{e.preventDefault();show();};
+ $('samplePattern10').onclick=()=>{input.value='Ряд 1: 6 сбн = 6 п.\nРяд 2: (1 сбн, 1 прибавка) × 3 = 9 п.\nРяд 3: 9 сбн, 1 убавка = 9 п.';show();};
+ if(initial){input.value=initial;show();}
+}
+function yarnFit10(context='stock', project=null){
+ stop9();
+ const choice=Array.isArray(den.stock)?den.stock:[];
+ const safeNum=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+ const presets=projects.filter(p=>p&&typeof p.name==='string');
+ page(`<div class="pet10"><h1>Хватит ли моей пряжи?</h1><p>Сравни расход проекта с остатками на своей полке. Запасы не списываются.</p>
+ <form id="yarnFitForm10" novalidate>
+ <label>Для какого проекта<select id="yProject10"><option value="">Другой проект</option><option value="starter">Первая подставка крючком</option></select></label>
+ <label>Как считать<select id="yMode10"><option value="meters">Знаю расход в метрах</option><option value="swatch">По связанному образцу</option></select></label>
+ <div id="yMetersBox10"><label>Расход из описания, м<input id="yMeters10" type="number" min="0.1" step="any" inputmode="decimal" placeholder="Например, 75"></label></div>
+ <div id="ySwatch10" hidden>
+ <p>Взвесь сухой образец из той же пряжи, связанный тем же узором.</p>
+ <div class="pair10"><label>Образец, ширина (см)<input id="ySw10" type="number" min="0.1" step="any" inputmode="decimal" value="10"></label><label>Образец, высота (см)<input id="ySh10" type="number" min="0.1" step="any" inputmode="decimal" value="10"></label></div>
+ <label>Вес образца, г<input id="yMass10" type="number" min="0.1" step="any" inputmode="decimal"></label>
+ <div class="pair10"><label>Деталь, ширина (см)<input id="yPw10" type="number" min="0.1" step="any" inputmode="decimal"></label><label>Деталь, высота (см)<input id="yPh10" type="number" min="0.1" step="any" inputmode="decimal"></label></div>
+ <p>Прикидка для одной прямоугольной детали. Для сложных форм лучше взять метраж из описания.</p></div>
+ <label id="yDensityLabel10">Метраж подходящей пряжи, м/100 г (необязательно)<input id="yDensity10" type="number" min="1" step="any" inputmode="decimal" placeholder="С этикетки"></label>
+ <label>Запас, %<input id="yReserve10" type="number" min="0" max="100" step="any" inputmode="decimal" value="10"></label>
+ <button class="cta">Сравнить с полкой</button></form>
+ <div id="yFitResult10" aria-live="polite"></div>
+ <div class="bar"><button onclick="stock9()">Открыть полку</button>${context==='starter'?'<button onclick="starter10()">← К подставке</button>':context==='editor'?'<button onclick="editor()">← К схеме</button>':''}</div></div>`);
+ heading7(0);
+ const sel=$('yProject10'), mode=$('yMode10'), output=$('yFitResult10'), density=$('yDensity10');
+ presets.forEach((p,i)=>{const o=document.createElement('option');o.value='p'+i;o.textContent=p.name;sel.append(o);});
+ if(project){const i=presets.findIndex(p=>project.id!=null&&p.id===project.id);if(i>=0)sel.value='p'+i;
+ else {const o=document.createElement('option');o.value='edit';o.textContent=String(project.name||'Текущая схема');sel.append(o);sel.value='edit';}}
+ if(context==='starter'){sel.value='starter';mode.value='swatch';}
+ function reflect(){const sw=mode.value==='swatch';$('ySwatch10').hidden=!sw;$('yMetersBox10').hidden=sw;$('yDensityLabel10').firstChild.textContent=sw?'Метраж пряжи образца, м/100 г':'Метраж подходящей пряжи, м/100 г (необязательно)';}
+ mode.onchange=reflect;reflect();
+ const val=id=>$(id).valueAsNumber;
+ const fmt=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:1});
+ function notice(s){const p=document.createElement('p');p.textContent=s;output.replaceChildren(p);}
+ $('yarnFitForm10').onsubmit=e=>{
+  e.preventDefault(); const reserve=val('yReserve10'), target=val('yDensity10'), sw=mode.value==='swatch';
+  if(!Number.isFinite(reserve)||reserve<0||reserve>100) return notice('Укажи запас от 0 до 100%. Если запас уже учтён в описании, поставь 0.');
+  if((density.value!==''&&(!safeNum(target)||target<1||target>10000))||density.validity.badInput) return notice('Проверь метраж на этикетке. Укажи число от 1 до 10 000 м на 100 г.');
+  let need;
+  if(sw){
+   const a=['ySw10','ySh10','yMass10','yPw10','yPh10'].map(val);
+   if(!a.every(n=>safeNum(n)&&n<=10000)||!safeNum(target))return notice('Введи размеры и вес образца, размеры детали и метраж на 100 г с этикетки.');
+   need=a[2]*(a[3]*a[4])/(a[0]*a[1])*target/100;
+  }else{
+   need=val('yMeters10');if(!safeNum(need))return notice('Введи положительный расход в метрах из описания или выбери расчёт по образцу.');
+  }
+  need+=need*reserve/100;
+  if(!Number.isFinite(need)||need<0.01||need>1000000) return notice('Необычный расход. Проверь единицы: сантиметры, граммы и метры на 100 г.');
+  const required=Math.ceil(need-4*Number.EPSILON*Math.max(1,need)), label=sel.selectedOptions[0].textContent;
+  notice(`${label}: ${sw?'оценка':'нужно'} ${fmt(required)} м с запасом ${fmt(reserve)}%.`);
+  const stock=choice.filter(s=>s&&safeNum(s.g)&&safeNum(s.m));
+  if(!stock.length){const p=document.createElement('p');p.textContent='На полке нет пряжи с указанным остатком и метражом. Добавь моток и повтори проверку.';output.append(p);return;}
+  const tolerance=Number.isFinite(target), results=stock.map(s=>{
+   const available=s.g*s.m/100;
+   const remaining=Math.floor(available+4*Number.EPSILON*Math.max(1,available));
+   const comparable=!tolerance||Math.abs(s.m-target)<=target*.15+1e-9;
+   return {s,remaining,comparable,score:comparable?(remaining>=required?0:1):2};
+  }).sort((a,b)=>a.score-b.score||(a.score===0?a.remaining-b.remaining:b.remaining-a.remaining));
+  const p=document.createElement('p');p.textContent=tolerance?'Близкий метраж: ±15%. Сверь состав и плотность на образце. Остатки разных позиций не складываю.':'Сравнение только по длине нити: введи метраж нужной пряжи, чтобы отсеять слишком тонкие или толстые варианты. Сверь состав и плотность.';output.append(p);
+  for(const {s,remaining,comparable} of results){
+   const card=document.createElement('div');card.className='card result10 '+(!comparable?'unverified':remaining>=required?'ok':'mismatch');
+   const name=document.createElement('b');name.textContent=s.name||'Моток без названия';
+   const detail=document.createElement('p');detail.textContent=`${s.fiber?s.fiber+' · ':''}${fmt(s.m)} м/100 г · остаток ${fmt(remaining)} м`;
+   const verdict=document.createElement('p');verdict.textContent=!comparable?'Не рекомендую как замену: сильно отличается метраж.':remaining>=required?`По длине хватает. Останется около ${fmt(remaining-required)} м.`:`Не хватает ${fmt(required-remaining)} м.`;
+   card.append(name,detail,verdict);output.append(card);
+  }
+ };
+}
+const homeBefore10=home, stockBefore10=stock9, libraryBefore10=library6, editorBefore10=editor;
+home=function(){
+ homeBefore10();
+ $('start').insertAdjacentHTML('afterend',`<div class="petStart10"><button class="cta" onclick="startHub10()">🧶 Мой первый проект <span aria-hidden="true">→</span></button><div class="pair10"><button onclick="patternReview10()">Проверить схему</button><button onclick="yarnFit10()">Хватит ли пряжи?</button></div></div>`);
+};
+stock9=function(i){
+ stockBefore10(i);if(!(i>=0))main.querySelector('h1').insertAdjacentHTML('afterend','<button onclick="yarnFit10()">Хватит ли пряжи для проекта?</button>');
+};
+library6=function(fav){
+ libraryBefore10(fav);const s=starterState10();
+ if(s.saved&&!fav){
+  const el=document.createElement('div');el.className='card';
+  el.innerHTML=`<b>${starterName10}</b><p>Текстовая схема · выполнено ${s.rows} из ${starterRows10} рядов</p><div class="bar"><button onclick="starter10()">Открыть</button><button onclick="downloadStarter10()">Скачать TXT</button><button id="unpinStarter10">Убрать из списка</button></div>`;
+  const gallery=$('gallery');if(!projects.length)gallery.replaceChildren();gallery.prepend(el);
+  $('unpinStarter10').onclick=()=>{if(confirm('Убрать подставку из списка? Прогресс останется в «Моём первом проекте».')&&write(starterKey10,{...s,saved:false}))library6();};
+ }
+};
+editor=function(){
+ editorBefore10();
+ main.insertAdjacentHTML('beforeend','<button onclick="yarnFit10(\'editor\',P)">🧶 Проверить запасы для этой схемы</button>');
+};
+Object.assign(routes7,{home,stock:stock9,projects:library6,first:startHub10,check:patternReview10,yarn:yarnFit10});
 
 const tab7=new URLSearchParams(location.search).get('tab')
 Object.hasOwn(routes7,tab7)?routes7[tab7]():home()

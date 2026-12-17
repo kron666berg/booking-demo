@@ -207,7 +207,7 @@ function pdf6(){
  images.push(atob(c.toDataURL('image/jpeg',.92).split(',')[1]))}
  let objects=['','<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count '+images.length+' /Kids ['+images.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>']
  images.forEach((img,i)=>{let j=3+i*3,cmd='q 595 0 0 842 0 0 cm /Im Do Q';objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im '+(j+2)+' 0 R >> >> /Contents '+(j+1)+' 0 R >>','<< /Length '+cmd.length+' >>\nstream\n'+cmd+'\nendstream','<< /Type /XObject /Subtype /Image /Width 1240 /Height 1754 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+img.length+' >>\nstream\n'+img+'\nendstream')})
- let s='%PDF-1.4\n',t='xref\n0 '+objects.length+'\n0000000000 65535 f \n'
+ let s='%PDF-1.4\n'+auditPdfHeader11(P),t='xref\n0 '+objects.length+'\n0000000000 65535 f \n'
  for(let i=1;i<objects.length;i++){t+=String(s.length).padStart(10,'0')+' 00000 n \n';s+=i+' 0 obj\n'+objects[i]+'\nendobj\n'}
  s+=t+'trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+s.length+'\n%%EOF'
  let bytes=new Uint8Array(s.length);for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i)
@@ -810,7 +810,7 @@ function yarnFit10(context='stock', project=null){
  mode.onchange=reflect;reflect();
  const val=id=>$(id).valueAsNumber;
  const fmt=n=>Number(n).toLocaleString('ru-RU',{maximumFractionDigits:1});
- function notice(s){const p=document.createElement('p');p.textContent=s;output.replaceChildren(p);}
+ function notice(s){$('calcAuditTools11')?.remove();const p=document.createElement('p');p.textContent=s;output.replaceChildren(p);}
  $('yarnFitForm10').onsubmit=e=>{
   e.preventDefault(); const reserve=val('yReserve10'), target=val('yDensity10'), sw=mode.value==='swatch';
   if(!Number.isFinite(reserve)||reserve<0||reserve>100) return notice('Укажи запас от 0 до 100%. Если запас уже учтён в описании, поставь 0.');
@@ -823,9 +823,9 @@ function yarnFit10(context='stock', project=null){
   }else{
    need=val('yMeters10');if(!safeNum(need))return notice('Введи положительный расход в метрах из описания или выбери расчёт по образцу.');
   }
-  need+=need*reserve/100;
-  if(!Number.isFinite(need)||need<0.01||need>1000000) return notice('Необычный расход. Проверь единицы: сантиметры, граммы и метры на 100 г.');
-  const required=Math.ceil(need-4*Number.EPSILON*Math.max(1,need)), label=sel.selectedOptions[0].textContent;
+  const measures=sw?['ySw10','ySh10','yMass10','yPw10','yPh10'].map(val):[need];
+  const required=estimateYarn11(mode.value,measures,target,reserve), label=sel.selectedOptions[0].textContent;
+  if(required===null) return notice('Необычный расход. Проверь единицы: сантиметры, граммы и метры на 100 г.');
   notice(`${label}: ${sw?'оценка':'нужно'} ${fmt(required)} м с запасом ${fmt(reserve)}%.`);
   const stock=choice.filter(s=>s&&safeNum(s.g)&&safeNum(s.m));
   if(!stock.length){const p=document.createElement('p');p.textContent='На полке нет пряжи с указанным остатком и метражом. Добавь моток и повтори проверку.';output.append(p);return;}
@@ -843,6 +843,7 @@ function yarnFit10(context='stock', project=null){
    const verdict=document.createElement('p');verdict.textContent=!comparable?'Не рекомендую как замену: сильно отличается метраж.':remaining>=required?`По длине хватает. Останется около ${fmt(remaining-required)} м.`:`Не хватает ${fmt(required-remaining)} м.`;
    card.append(name,detail,verdict);output.append(card);
   }
+  calcButtons11(output,auditManifest11('yarn',{mode:mode.value,measures,target:Number.isFinite(target)?target:null,reserve,required,label,stock:results.map(({s,remaining,comparable})=>({name:s.name,g:s.g,m:s.m,remaining,comparable}))}));
  };
 }
 const homeBefore10=home, stockBefore10=stock9, libraryBefore10=library6, editorBefore10=editor;
@@ -867,6 +868,628 @@ editor=function(){
  main.insertAdjacentHTML('beforeend','<button onclick="yarnFit10(\'editor\',P)">🧶 Проверить запасы для этой схемы</button>');
 };
 Object.assign(routes7,{home,stock:stock9,projects:library6,first:startHub10,check:patternReview10,yarn:yarnFit10});
+
+/* Deterministic check for the supported Russian stitch notation. */
+function checkPetelkaPattern(source) {
+  const basic = /^(?:(\d+)\s*)?(?:лиц(?:ев(?:ая|ые|ых))?|изн(?:аночн(?:ая|ые|ых))?|сбн|ссн|пссн)\.?$/u;
+  const inc = /^(?:(\d+)\s*)?(?:пр|прибавк[аи]|прибавок)\.?$/u;
+  const dec = /^(?:(\d+)\s*)?(?:уб|убавк[аи]|убавок)\.?$/u;
+  const together = /^(?:(\d+)\s*[×xх*]\s*)?2\s+(?:п(?:етли)?\.?\s+)?вместе(?:\s+(?:лиц|изн)\.?)?$/u;
+  const repeat = /^\s*(?:(?:[×xх*]\s*(\d+))(?:\s+раз(?:а)?)?|(\d+)\s+раз(?:а)?)/u;
+  const integer = s => { const n = Number(s); if (!Number.isInteger(n) || n<1 || n>10000) throw Error(); return n; };
+  function count(s, depth=0, consumes=false) {
+    if (!s.trim() || depth>8) throw Error();
+    let total=0, i=0;
+    for (;;) {
+      i+=s.slice(i).match(/^\s*/u)[0].length;
+      let value,m;
+      const close=s[i]==="(" ? ")" : s[i]==="[" ? "]" : null;
+      if (close) {
+        const stack=[close]; let j=i+1;
+        for (;j<s.length && stack.length;j++) {
+          const c=s[j];
+          if (c==="(" || c==="[") stack.push(c==="(" ? ")" : "]");
+          if ((c===")" || c==="]") && c!==stack.pop()) throw Error();
+        }
+        if (stack.length || !(m=s.slice(j).match(repeat))) throw Error();
+        value=count(s.slice(i+1,j-1),depth+1,consumes)*integer(m[1]||m[2]); i=j+m[0].length;
+      } else {
+        const token=s.slice(i).split(/[,;+]/u,1)[0]; i+=token.length;
+        const t=token.trim();
+        if ((m=t.match(basic))) value=integer(m[1]||1);
+        else if ((m=t.match(inc))) value=(consumes?1:2)*integer(m[1]||1);
+        else if ((m=t.match(dec)) || (m=t.match(together))) value=(consumes?2:1)*integer(m[1]||1);
+        else throw Error();
+      }
+      total+=value; if (total>1000000) throw Error();
+      i+=s.slice(i).match(/^\s*/u)[0].length;
+      if (i===s.length) return total;
+      if (!/[,;+]/u.test(s[i])) throw Error();
+      i++;
+    }
+  }
+  let previous=null, group='', lastNumber=null;
+  let whole=/амигуруми/iu.test(source)||/^Петелька • рядовая схема/mu.test(source);
+  return String(source).split(/\r\n?|\n/).flatMap((line,index)=>{
+    if (!line.trim()) return [];
+    const s=line.trim().toLowerCase().replace(/ё/g,"е");
+    const header=s.match(/^(?:(?:ряд(?:ы)?|круг(?:и)?)\s*)?(\d+)(?:\s*[-–—]\s*(\d+))?(?:-?(?:й|ый))?(?:\s*(?:ряд(?:ы)?|круг(?:и)?))?\s*[:.—–)-]\s*(.*)$/u);
+    const row=header?Number(header[1]):null,rowEnd=header?.[2]?Number(header[2]):row;
+    const info={line:index+1,row,rowEnd,group};
+    const fail=()=>{previous=null;lastNumber=null;return [{...info,status:"unverified",message:"Действия в этой строке не разобраны. Запиши, например: «1 ряд: (1 сбн, 1 прибавка) × 3 = 9 п.»."}];};
+    if(!header){
+      if (/^(?:ряд(?:ы)?|круг(?:и)?)\s+\d|^\d+(?:\s*[:.)]|\s*[-–—]\s*\d|\s+(?:ряд|круг)(?:\s|$))/u.test(s)) return fail();
+      const part=/^(?:голова|туловище|(?:передние|задние) лапки|хвостик|деталь)\b/iu.test(s.replace(/$/u,' ')) || /^(?:голова|туловище|(?:передние|задние) лапки|хвостик|деталь)(?:\s|$)/iu.test(s);
+      if(part){group=line.trim();previous=null;lastNumber=null;}
+      if(/^уши\s*×/u.test(s)){
+        const ear=s.match(/набери\s+(\d+)\s+воздушных петель.+вяжи\s+(\d+)\s+сбн,\s+всего\s+(\d+)\s+поворотных/u);
+        if(ear){
+          const n=+ear[1], width=+ear[2],h=+ear[3],ok=n===width+1&&width>0&&h>0;
+          return [{...info,status:ok?'ok':'mismatch',message:ok?`Уши: цепочка из ${n} воздушных петель, ${width} столбиков в каждом из ${h} рядов, две детали.`:'Уши: длина цепочки должна быть на одну петлю больше ширины в СБН; число рядов должно быть положительным.'}];
+        }
+      }
+      return [{...info,status:"note",message:line.trim()}];
+    }
+    if(s.length>10000||row<1||rowEnd<row||rowEnd>100000) return fail();
+    const b=header[3],tail=b.match(/(?:=|[,;]?\s*итого\s*:?)\s*(\d+)\s*(?:п(?:ет(?:ля|ли|ель))?\.?)?$/u);
+    try {
+      const full=(tail?b.slice(0,tail.index):b).trim();
+      const seed=full.match(/^(\d+)\s*(сбн|ссн|пссн)\s+в\s+(?:кольцо\s+амигуруми|ка)\.?$/u);
+      const castOn=full.match(/^набрать\s+(\d+)\s*(?:п(?:ет(?:ля|ли|ель))?)\.?$/u);
+      if((seed||castOn)&&row===1){previous=null; if(lastNumber!==1)lastNumber=null;}
+      const op=seed?seed[1]+" "+seed[2]:full;
+      const actual=castOn?integer(castOn[1]):count(op), consumed=seed||castOn?null:count(op,0,true);
+      const expected=tail?integer(tail[1]):null;
+      const transition=whole&&previous?.end===row-1&&row>1&&consumed!==null?previous.actual:null;
+      const msgs=[];
+      if(lastNumber!==null&&row<=lastNumber)msgs.push(`Номер ряда ${row} повторяется или идёт не по порядку.`);
+      if(lastNumber!==null&&row>lastNumber+1)msgs.push(`Между рядами ${lastNumber} и ${row} отсутствует описание.`);
+      if(expected!==null&&actual!==expected)msgs.push(`Указано ${expected} п., по действиям получается ${actual}.`);
+      if(transition!==null&&transition!==consumed)msgs.push(`Предыдущий ряд даёт ${transition} п., этот использует ${consumed}. Сверь прибавки и убавки.`);
+      if(whole&&rowEnd>row&&(consumed===null||consumed!==actual))msgs.push("В диапазоне действие меняет число петель. Разбей его на отдельные ряды.");
+      const status=msgs.length?"mismatch":expected!==null||transition!==null?"ok":"counted";
+      previous=status==="mismatch"?null:{end:rowEnd,actual};
+      lastNumber=Math.max(lastNumber??0,rowEnd);
+      const expand={сбн:"столбик без накида",ссн:"столбик с накидом",пссн:"полустолбик с накидом",пр:"прибавка (2 из одной)",уб:"убавка (2 вместе)",лиц:"лицевая петля",изн:"изнаночная петля"};
+      const decoded=full.replace(/(^|[^а-я])([а-я]+)\.?/gu,(v,g,a)=>expand[a]?g+expand[a]:v);
+      return [{...info,status,actual,consumed,expected,decoded,message:msgs.join(" ")||(status==="ok"?`Проверка сходится: ${actual} п.`:`По действиям получается ${actual} п. Явный итог не указан.`)}];
+    } catch { return fail(); }
+  });
+}
+
+function checkPetelkaGridText(src, requested='auto'){
+ const ls=String(src).replace(/^\uFEFF/,'').split(/\r?\n/).map((s,i)=>({s:s.trim(),i:i+1})).filter(x=>x.s);
+ const a=ls[0]?.s.match(/^(Aida\s+(\d+)|Бисер на станке|Алмазная мозаика|Термомозаика|Пэчворк по фото)\s*•\s*(\d+)\s*[×xх]\s*(\d+)\s*(?:крестиков|шт\.)\s*•\s*([\d.,]+)\s*[×xх]\s*([\d.,]+)\s*см$/iu);
+ const b=ls[1]?.s.match(/^(\d+)\s*[×xх]\s*(\d+)\s*клеток\s*•\s*([\d.,]+)\s*[×xх]\s*([\d.,]+)\s*см$/iu);
+ if(!a&&!b)return null;
+ const [w,h]=a?[+a[3],+a[4]]:[+b[1],+b[2]], title=a?(a[2]?'Вышивка крестиком · '+a[1]:a[1]):ls[0].s;
+ const issues=[],warnings=[],steps=[],summary=[`Сетка: ${w} × ${h}`], result={type:title,title,summary,issues,warnings,steps};
+ const issue=(line,message)=>issues.push({line,message}), num=s=>+s.replace(',','.');
+ if(![w,h].every(v=>Number.isSafeInteger(v)&&v>=1&&v<=500)){issue(ls[0].i,'Размеры сетки вне диапазона 1–500.');return result}
+ const dia=!a&&/^C2C$/i.test(title), moz=!a&&/^Мозаика крючком$/i.test(title), one=moz||/^(Жаккард по кругу|Тунисское вязание)$/i.test(title);
+ const total=dia?w+h-1:h,pal=new Map(),cnt=new Map(),seen=new Set();let last=0;
+ for(const {s,i} of ls){
+  const p=s.match(/^([A-Z])\s+#([a-f0-9]{6})(?:\s+(\d+)\s+(?:кр\.|шт\.)(?:\s*•\s*с запасом 10%\s*[—–-]\s*(\d+))?)?$/i);
+  if(!p)continue;
+  const k=p[1].toUpperCase();
+  if(pal.has(k)){issue(i,`Цвет ${k} задан дважды.`);continue}
+  pal.set(k,{hex:'#'+p[2],n:p[3]===undefined?null:+p[3],i});
+  if(p[4]!==undefined&&+p[4]!==Math.ceil(+p[3]*1.1-1e-8))issue(i,`Неверный запас 10% для ${k}.`);
+ }
+ if(!pal.size)issue(ls[0].i,'Нет легенды цветов: добавь строки вида A #D2CFD7.');
+ if(a){
+  const x=num(a[5]),y=num(a[6]);
+  if(!(x>0&&y>0))issue(ls[0].i,'Размеры в сантиметрах должны быть положительными.');
+  if(a[2]){
+   const k=+a[2];
+   if(![8,9,10,11,12,14,16,18,20,22].includes(k)||Math.abs(x-w*2.54/k)>.051||Math.abs(y-h*2.54/k)>.051)issue(ls[0].i,'Размер не соответствует Aida: клетки × 2,54 / номер канвы.');
+  }else if(!/^Бисер/i.test(title)&&Math.abs(x/w-y/h)>.051/w+.051/h)issue(ls[0].i,'Разный шаг по ширине и высоте у квадратных элементов.');
+ }else{
+  if(!(num(b[3])>0&&num(b[4])>0))issue(ls[1].i,'Размеры в сантиметрах должны быть положительными.');
+  warnings.push('Физические размеры нельзя независимо подтвердить без плотности образца.');
+ }
+ steps.push(a?'Начни сверху слева. Число после символа означает число одинаковых элементов подряд.':dia?'Начни справа внизу и вяжи по диагоналям по одному блоку на клетку.':one?'Начни снизу. Все ряды справа налево.':'Начни снизу. Нечётные ряды справа налево, чётные слева направо.');
+ for(const {s,i} of ls){
+  const n0=s.match(/^Всего\s+(\d+)\s+(?:полных крестиков|элементов|мотивов)/i);
+  if(n0&&+n0[1]!==w*h)issue(i,`В сетке ${w*h} элементов, а заявлено ${n0[1]}.`);
+  const warp=s.match(/натяни\s+(\d+)\s+нитей основы/i);
+  if(warp&&/^Бисер/i.test(title)&&+warp[1]!==w+1)issue(i,`Нужно ${w+1} нитей основы.`);
+  const fil=s.match(/Ширина\s+(\d+)\s+позиций/i);
+  if(fil&&/^Филейное/i.test(title)&&+fil[1]!==3*w+1)issue(i,`Ширина должна быть ${3*w+1} позиций.`);
+  if(/^(?:1 клетка|Два цвета|Одна нить|Клетка =|A — заполненная|Мозаика с накладными|Один символ)/.test(s))steps.push(s);
+  const r=s.match(/^(?:Ряд\s+(\d+)\s*([←→])|Диагональ\s+(\d+)\s*\(\s*(\d+)\s*,\s*(\d+)\s*\)|(\d+)\s*(→))\s*(.*)$/iu);
+  if(!r){if(/^(?:Ряд|Диагональ)\s+\d|^\d+\s*[←→]/i.test(s))issue(i,'Повреждён заголовок ряда или диагонали.');continue}
+  const n=+(r[1]||r[3]||r[6]),ar=r[2]||r[7];
+  if(n<1||n>total){issue(i,`Номер ${n} вне диапазона 1–${total}.`);continue}
+  if(seen.has(n)){issue(i,`Ряд или диагональ ${n} повторяется.`);continue}
+  seen.add(n);if(n<=last)issue(i,`Строка ${n} не по порядку после ${last}.`);last=n;
+  let expected=w,len=0;const act=[];
+  if(dia){const d=n-1,lo=Math.max(0,d-h+1),hi=Math.min(w,d+1),p=d%2?lo:hi-1;expected=hi-lo;
+   if(+r[4]!==p+1||+r[5]!==d-p+1)issue(i,`Начало диагонали: ожидается (${p+1}, ${d-p+1}).`);
+  }else if(ar!==(a||(!one&&n%2===0)?'→':'←')||(a?!r[6]:!r[1]))issue(i,`Неверное направление или формат ряда ${n}.`);
+  for(const t of r[8].trim().split(/\s+/)){
+   const m=t.match(/^([A-Z])(\d{1,5})$/i);
+   if(!m||+m[2]<1){issue(i,`Нераспознанный блок «${t}»: нужен символ и количество, например A3.`);continue}
+   const k=m[1].toUpperCase(),v=+m[2],p=pal.get(k);len+=v;cnt.set(k,(cnt.get(k)||0)+v);
+   if(moz&&k==='X'){if(n<=2)issue(i,'Для X нужна передняя полупетля двумя рядами ниже.');act.push(`${v} накладных столбиков`);continue}
+   if(!p)issue(i,`Символ ${k} не задан в легенде.`);
+   if(moz&&k!==(n%2?'A':'B'))issue(i,`По чередованию в этом ряду ожидается ${n%2?'A':'B'} или X.`);
+   act.push(`${v} × ${k}${p?' ('+p.hex+')':''}`);
+  }
+  if(len!==expected)issue(i,`Получилось ${len} элементов вместо ${expected}.`);
+  steps.push(`${dia?'Диагональ':'Ряд'} ${n}${ar?' '+ar:''}: ${act.join(' → ')||'нет распознанных блоков'}.`);
+ }
+ const gaps=Array.from({length:total},(_,i)=>i+1).filter(n=>!seen.has(n));
+ if(gaps.length)issue(undefined,`Пропущены ${dia?'диагонали':'ряды'}: ${gaps.join(', ')}.`);
+ for(const [k,p] of pal)if(p.n!==null&&(cnt.get(k)||0)!==p.n)issue(p.i,`Для ${k} в легенде ${p.n}, по строкам ${cnt.get(k)||0}.`);
+ summary.push(`Получено строк: ${seen.size} из ${total}. В полной сетке ${w*h} позиций.`);
+ if(cnt.size)summary.push('По символам: '+[...cnt].map(([k,n])=>`${k} — ${n}`).join('; ')+'.');
+ return result;
+}
+if(typeof module==='object'&&module.exports)module.exports=checkPetelkaGridText;
+
+const auditTypeNames11={auto:'Определить автоматически',rows:'Спицы, крючок и игрушки: текстовые ряды',grid:'Схемы по клеткам: вышивка, узоры, мозаика, бисер',sew:'Шитьё и выкройки',calc:'Расчёты и инструкции мастерской'};
+const auditResult11=(type,title)=>({type,title,summary:[],issues:[],warnings:[],steps:[]});
+const auditIssue11=(r,message,line)=>r.issues.push({line,message});
+const num11=v=>Number(String(v).replace(',','.'));
+const finite11=(n,min=0,max=1000000)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+const blankAudit11=(info,n)=>{const r=auditResult11('unknown','Недостаточно данных для проверки');r.warnings.push(info);if(n!==undefined)r.summary.push(`Строк: ${n}.`);return r};
+function checkProject11(p){
+ const r=auditResult11('grid',String(p?.name||'Схема в клетках').slice(0,120));
+ if(!p||typeof p!=='object')return blankAudit11('Загрузи JSON проекта, созданный в редакторе.');
+ const {w,h,pal,cells}=p;
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||w>250||h<1||h>250){auditIssue11(r,'Ширина и высота сетки должны быть целыми от 1 до 250.');return r;}
+ if(!Array.isArray(pal)||pal.length<1||pal.length>24){auditIssue11(r,'Палитра должна содержать от 1 до 24 цветов.');return r;}
+ pal.forEach((c,i)=>{if(typeof c!=='string'||!/^#[0-9a-f]{6}$/i.test(c))auditIssue11(r,`Цвет №${i+1}: ожидается HEX вида #33AA77.`);});
+ if(new Set(pal.map(x=>String(x).toLowerCase())).size<pal.length)r.warnings.push('В палитре есть одинаковые оттенки: они могут обозначаться разными символами.');
+ if(!Array.isArray(cells)){auditIssue11(r,'Нет списка клеток. Экспортируй проект из редактора ещё раз.');return r;}
+ if(cells.length!==w*h)auditIssue11(r,`Сетка ${w} × ${h} требует ${w*h} клеток, в файле ${cells.length}.`);
+ const counts=pal.map(()=>0), abc='ABCDEFGHJKLMNPQRSTUVWXYZ';let empty=0;
+ for(let y=0;y<h;y++){
+  const row=cells.slice(y*w,(y+1)*w), groups=[];let bad=0,first=0, prev=null;
+  row.forEach((v,x)=>{
+   let sym;
+   if(!Number.isInteger(v)||v < -1||v>=pal.length){if(++bad===1)first=x+1;sym='?';}
+   else if(v===-1){empty++;sym='пусто';}else{counts[v]++;sym=abc[v];}
+   if(sym===prev)groups[groups.length-1][1]++;else groups.push([sym,1]);prev=sym;
+  });
+  if(row.length!==w)auditIssue11(r,`Ряд ${y+1}: ${row.length} из ${w} клеток.`,y+1);
+  if(bad)auditIssue11(r,`Ряд ${y+1}, начиная со столбца ${first}: ${bad} клеток со значениями вне палитры.`,y+1);
+  r.steps.push(`Ряд ${y+1} слева направо: ${groups.map(([s,n])=>s+' × '+n).join(', ')||'нет данных'}.`);
+ }
+ if(p.checked!==undefined&&(!Array.isArray(p.checked)||p.checked.some(i=>!Number.isInteger(i)||i<0||i>=h)||new Set(p.checked).size!==p.checked.length))auditIssue11(r,'В отметках прогресса есть повтор или номер за пределами сетки.');
+ if(p.r!==undefined&&(!Number.isInteger(p.r)||p.r<0||p.r>=h))auditIssue11(r,'Текущий ряд находится за пределами схемы.');
+ r.summary.push(`${String(p.tech||'Клеточная схема').slice(0,65)} · ${w} × ${h} · ${counts.reduce((a,b)=>a+b,0)} отмеченных клеток, ${empty} пустых.`);
+ r.summary.push(...pal.map((c,i)=>`${abc[i]} — ${String(c).slice(0,40)}: ${counts[i]} клеток.`));
+ r.warnings.push('Это проверка структуры клеточной схемы. Посадку, физическую плотность и совпадение с исходным фото по файлу не определяю.');
+ return r;
+}
+const sewTemplates11={
+ 'Шопер':{Panel:2,Handle:2},'Наволочка с клапаном':{Cover:1},'Юбка на резинке':{Skirt:2},'Мешочек на шнурке':{Bag:2},'Фартук на пояс':{Apron:1,Tie:2},'Скатерть':{Cloth:1}
+};
+const sewNames11={Panel:'полотнище',Handle:'ручка',Cover:'основа наволочки',Skirt:'полотнище юбки',Bag:'полотнище мешочка',Apron:'основа фартука',Tie:'завязка',Cloth:'полотно'};
+function checkSewText11(lines){
+ const first=lines.find(x=>x.trim())?.trim();
+ if(!Object.hasOwn(sewTemplates11,first))return null;
+ const r=auditResult11('sew',first), plan=sewTemplates11[first],seen=new Set();
+ lines.forEach((l,i)=>{
+  if(!l.trim()||l.trim()===first)return;
+  const m=l.match(/^\s*([A-Za-z]+)\s*•\s*(\d+)\s*шт\.\s*по\s*([\d.,]+)\s*[×xх]\s*([\d.,]+)\s*см\s*$/iu);
+  if(!m){if(/\b[A-Z][a-z]+\s*•/u.test(l))auditIssue11(r,'Не прочитаны количество и размеры детали. Формат: Panel • 2 шт. по 32 × 45 см.',i+1);else r.steps.push(l.trim());return;}
+  const [label,n,w,h]=[m[1],+m[2],num11(m[3]),num11(m[4])];
+  if(seen.has(label))auditIssue11(r,`Деталь ${label} дублируется.`,i+1);seen.add(label);
+  if(!Object.hasOwn(plan,label))auditIssue11(r,`Деталь ${label} не относится к этому шаблону.`,i+1);
+  else if(plan[label]!==n)auditIssue11(r,`Для детали ${label} нужно ${plan[label]} шт., указано ${n}.`,i+1);
+  if(!finite11(w,.1,5000)||!finite11(h,.1,5000))auditIssue11(r,'Размеры кроя должны быть положительными и заданы в см.',i+1);
+  if((label==='Handle'&&(w!==10||h!==64))||(label==='Tie'&&(w!==8||h!==82)))auditIssue11(r,`Размер детали ${label} не совпадает с базовым шаблоном. Проверь, была ли это намеренная подгонка.`,i+1);
+  r.steps.push(`Выкрои ${n} шт.: ${sewNames11[label]||label}, ${w} × ${h} см с указанными припусками.`);
+ });
+ for(const k of Object.keys(plan))if(!seen.has(k))auditIssue11(r,`Не найдена деталь ${sewNames11[k]} (${k}).`);
+ r.summary.push('Проверены состав, количество и размеры деталей из текста.');
+ r.warnings.push('Индивидуальную посадку и соответствие меркам без исходных мерок не подтверждаю. При печати измерь калибровочный квадрат 5 × 5 см.');
+ return r;
+}
+function checkSvg11(raw){
+ const r=auditResult11('sew','Выкройка SVG 1:1');
+ if(/<!DOCTYPE|<!ENTITY|<script\b|<foreignObject\b|<image\b|<use\b|<style\b|on\w+\s*=|(?:xlink:)?href\s*=/iu.test(raw))return blankAudit11('Это не простой SVG «Петельки». Внешние ресурсы и активные элементы не обрабатываю.');
+ const attr=(s,k)=>new RegExp('(?:^|\\s)'+k+'\\s*=\\s*["\']([^"\']+)["\']','u').exec(s)?.[1];
+ const field=(s,k)=>{const x=attr(s,k);return x===undefined?NaN:Number(x);};
+ const header=/<svg\s+([^>]+)>/iu.exec(raw)?.[1]||'';
+ const w=Number(attr(header,'width')?.match(/^([\d.]+)cm$/iu)?.[1]),h=Number(attr(header,'height')?.match(/^([\d.]+)cm$/iu)?.[1]);
+ const v=(attr(header,'viewBox')||'').trim().split(/[ ,]+/u).map(Number);
+ if(!finite11(w,.1,5000)||!finite11(h,.1,5000)||v.length!==4||v[0]!==0||v[1]!==0||Math.abs(v[2]-w)>1e-7||Math.abs(v[3]-h)>1e-7||!v.every(Number.isFinite))auditIssue11(r,'Масштаб не 1:1: сравни width/height в см и размеры viewBox.');
+ const rects=[...raw.matchAll(/<rect\s+([^>]+)\/?\s*>/giu)].map(m=>['x','y','width','height'].map(k=>field(m[1],k)));
+ if(rects.length<2)auditIssue11(r,'Нужны как минимум деталь и калибровочный квадрат.');
+ const calibration=rects.at(-1);
+ if(calibration?.[2]!==5||calibration?.[3]!==5)auditIssue11(r,'Последний квадрат должен быть 5 × 5 см.');
+ rects.forEach(([x,y,rw,rh],i)=>{
+  if(!finite11(x)||!finite11(y)||!finite11(rw,.01)||!finite11(rh,.01)||x+rw>w+1e-7||y+rh>h+1e-7)auditIssue11(r,`Контур №${i+1} имеет неверный размер или выходит за границу листа.`);
+ });
+ for(let a=0;a<rects.length;a++)for(let b=a+1;b<rects.length;b++){
+  const [x,y,W,H]=rects[a],[X,Y,WW,HH]=rects[b];
+  if(Math.min(x+W,X+WW)-Math.max(x,X)>1e-7&&Math.min(y+H,Y+HH)-Math.max(y,Y)>1e-7)auditIssue11(r,`Контуры №${a+1} и №${b+1} пересекаются.`);
+ }
+ const labels=[...raw.matchAll(/<text[^>]*>\s*([A-Za-z]+)\s*x(\d+)\s*\/\s*([\d.]+)\s*x\s*([\d.]+)\s*cm\s*<\/text>/giu)];
+ if(labels.length){
+  const expected=Object.entries(sewTemplates11).find(([,q])=>Object.hasOwn(q,labels[0][1]));
+  if(expected){r.title=expected[0]+' · выкройка SVG'; if(labels.length!==Object.keys(expected[1]).length)auditIssue11(r,'Комплект деталей не совпадает с шаблоном.');}
+  const seen=new Set();
+  labels.forEach((m,i)=>{
+   const q=rects[i],label=m[1],n=+m[2];
+   if(seen.has(label))auditIssue11(r,`Подпись ${label} дублируется.`);seen.add(label);
+   if(expected&&n!==expected[1][label])auditIssue11(r,`Некорректное количество деталей ${label}.`);
+   if(!q||Math.abs(q[2]-+m[3])>Math.max(.001,Math.abs(q?.[2]||0)*.00001)||Math.abs(q[3]-+m[4])>Math.max(.001,Math.abs(q?.[3]||0)*.00001))auditIssue11(r,`Подпись и размер контура ${label} расходятся.`);
+   r.steps.push(`Деталь «${sewNames11[label]||label}»: ${n} шт., ${m[3]} × ${m[4]} см.`);
+  });
+ }else if(rects.length===2&&/<path\s+stroke-dasharray=/u.test(raw)){
+   r.title='Топ без рукавов · SVG';
+   r.steps.push(`Основная деталь: ${rects[0][2]} × ${rects[0][3]} см. Раскрои перед и спинку, переведи пунктир по исходным меркам.`);
+   r.warnings.push('Масштаб и контуры проверены; длины пунктирных линий, посадка и исходные мерки не подтверждены.');
+ }else r.warnings.push('Не прочитаны подписанные детали; доступна только геометрическая проверка прямоугольных контуров.');
+ r.summary.push(`Лист: ${Number.isFinite(w)?w:'?'} × ${Number.isFinite(h)?h:'?'} см. Прямоугольных контуров: ${rects.length}.`);
+ r.steps.push('Печатай в масштабе 100%, измерь квадрат 5 × 5 см перед раскроем.');
+ return r;
+}
+function checkPlush11(lines){
+ const h=lines.find(l=>l.trim());
+ if(!/^\s*(?:Кот|Заяц|Мишка)\s*•\s*спицы\s*•\s*подушка-игрушка/iu.test(h||''))return null;
+ const r=auditResult11('rows',h.trim());const seen=new Set(), pieces={'Перед и спинка':2,'Уши':2,'Лапки':4};
+ lines.forEach((l,i)=>{
+  if(!l.trim())return;
+  const m=l.match(/^(Перед и спинка|Уши|Лапки),\s*(\d+)\s*детал[иея]+\s+по\s+(\d+)\s*п\.\s*[×xх]\s*(\d+)\s*рядов/iu);
+  if(m){const [,part,n,w,rows]=m;
+   if(seen.has(part))auditIssue11(r,`Повтор детали: ${part}.`,i+1);seen.add(part);
+   if(+n!==pieces[part]||+w<3||+rows<4||+w>10000||+rows>10000)auditIssue11(r,`Сверь ${part.toLowerCase()}: шаблон ожидает ${pieces[part]} детали, минимум 3 петли и 4 ряда.`,i+1);
+   r.steps.push(`${part}: ${n} шт. Для каждой набери ${w} петель, свяжи ${rows} рядов лицевыми и закрой петли.`);
+  }
+  r.steps.push(l.trim());
+ });
+ for(const part of Object.keys(pieces))if(!seen.has(part))auditIssue11(r,`Нет читаемого блока «${part}».`);
+ r.summary.push('Шаблон игрушки спицами: детали, количество, петли и ряды.');
+ r.warnings.push('Размер после набивки зависит от плотности. Исходные мерки и плотность в этом TXT не указаны.');
+ return r;
+}
+const calcKeys11=['Петли и ряды','Размер полотна','Расход пряжи','Канва Aida','Раскрой ткани','Стоимость работы'];
+const guideKeys11=['Шапка','Носки','Варежки','Макраме','Топ без рукавов','Материалы для пледа'];
+const calcArity11=[4,4,5,3,4,4];
+function pyRound11(n){const i=Math.floor(n),f=n-i;return f===.5?(i%2===0?i:i+1):Math.round(n);}
+function checkCalc11(data){
+ const {name,from,inputs,answer}=data;
+ const r=auditResult11('calc',String(name||'Расчёт мастерской').slice(0,100));
+ const v=inputs, idx=calcKeys11.indexOf(name), gi=guideKeys11.indexOf(name), guide=from==='guide';
+ if((guide?gi:idx)<0||!['bot','web','guide'].includes(from))return blankAudit11('Для этого названия нет формулы «Петельки». Выгрузи исходный расчёт.');
+ const arity=guide?[4,4,4,4,5,5][gi]:calcArity11[idx];
+ if(!Array.isArray(v)||v.length!==arity||!v.every((n,i)=>finite11(n,(!guide&&idx===5&&(i===0||i===3))?0:.000001,1000000))){auditIssue11(r,'Отсутствуют или некорректны исходные числа. Повтори расчёт с мерками, плотностью и единицами измерения.');return r;}
+ if(typeof answer!=='string'||!answer.trim()){auditIssue11(r,'Нет результата для сравнения. Снова выгрузи расчёт.');return r;}
+ const [a,b,c,d,e]=v,m=from==='bot'?pyRound11:Math.round,C=Math.ceil, want=[];
+ if((!guide&&idx===2||guide&&[3,5].includes(gi))&&/запас/iu.test(answer)&&!/(?:^|[^\d])10\s*%/u.test(answer))auditIssue11(r,'В формуле этого генератора предусмотрен запас 10%. В тексте указан другой запас.');
+ let fields, decimals=[];
+ if(guide){
+  let n=Math.max(16,8*m(a*c*.9/80)),rows=m(b*d/10);
+  if(gi===0){fields=answer.match(/Набор (\d+) п\..*Всего ≈ (\d+) рядов.*оставь (\d+) рядов.*из (\d+) клиньев, последние (\d+)/u);want.push(n,rows,n/8-1,8,8);}
+  if(gi===1){fields=answer.match(/≈ (\d+) п\. по (\d+) на спицу.*оставь (\d+) п\..*≈ (\d+) рядов.*убавляй (\d+) петли.*до (\d+) петель.*за (\d+) рядов/u);want.push(n,n/4,n/2,rows,4,8,Math.max(0,n/8*3-2));}
+  if(gi===2){fields=answer.match(/≈ (\d+) п\..*≈ (\d+) рядов/u);want.push(Math.max(8,4*m(a*c*.97/40)),rows);}
+  if(gi===3){fields=answer.match(/нужно (\d+) рабочих.*Нарежь (\d+) шнуров по (\d+) см/u);const n=C(a/c);want.push(n*4,n*2,C(2*b*d*1.1));}
+  if(gi===4){
+   const w=Math.max(a,b)/2+6;
+   if(e>w-10||d>=c-4)auditIssue11(r,'Горловина или глубина проймы не помещается в детали.');
+   fields=answer.match(/прямоугольника ([\d.]+) × ([\d.]+) см.*шов ([\d.]+) см.*по ([\d.]+) см/u);want.push(w+2,c+4,(w-e)/2,d);decimals=[.000001,.000001,.051,.000001];
+  }
+  if(gi===5){fields=answer.match(/(\d+) × (\d+) = (\d+) мотивов.*≈ (\d+) г, или (\d+) мотков/u);const total=C(a/c)*C(b/c);want.push(C(a/c),C(b/c),total,C(total*d*1.1),C(total*d*1.1/e));}
+ }else if(idx===0){fields=answer.match(/(\d+)\s*(?:п\.|петель)\s*[×xх]\s*(\d+)\s*ряд/u);want.push(m(a*c/10),m(b*d/10));}
+ else if(idx===1){fields=answer.match(/([\d.,]+)\s*[×xх]\s*([\d.,]+)\s*см/u);want.push(a*10/c,b*10/d);decimals=[.051,.051];}
+ else if(idx===2){
+  const g=a*b*c/100*1.1, meters=g*e/d;
+  if(from==='bot'){fields=answer.match(/([\d.,]+)\s*г,\s*или\s*([\d.,]+)\s*м\..*?(\d+)\s*мотк/u);want.push(g,meters,C(g/d));decimals=[.051,.051,0];}
+  else{fields=answer.match(/(\d+)\s*мотков\s*•\s*([\d.,]+)\s*м/u);want.push(C(a*b*c*.011/d),a*b*c*.011*e/d);decimals=[0,.051];}
+ }else if(idx===3){
+  const x=2.54*a/c,y=2.54*b/c;
+  if(from==='bot'){fields=answer.match(/([\d.,]+)\s*[×xх]\s*([\d.,]+)\s*см.*[—–-]\s*(\d+)\s*[×xх]\s*(\d+)\s*см/u);want.push(x,y,C(x+10),C(y+10));decimals=[.051,.051,0,0];}
+  else{fields=answer.match(/(\d+)\s*[×xх]\s*(\d+)\s*см/u);want.push(C(a*2.54/c+10),C(b*2.54/c+10));}
+ }else if(idx===4){
+  const n=Math.floor(a/b+(from==='bot'?1e-9:0));
+  if(!n){if(!answer.startsWith('Деталь шире ткани'))auditIssue11(r,'По входным меркам деталь шире ткани. Результат раскроя не должен давать длину.');r.steps.push('Возьми ткань шире или поверни деталь, если направление рисунка позволяет.');return r;}
+  if(from==='bot'){fields=answer.match(/(\d+)\s*шт.*от\s+([\d.,]+)\s*см/u);want.push(n,C(d/n)*c);decimals=[0,.001];}
+  else{fields=answer.match(/([\d.,]+)\s*см/u);want.push(C(d/n)*c);decimals=[.001];}
+ }else if(idx===5){
+  if(from==='bot'){fields=answer.match(/Работа\s+([\d.,]+)\.\s+С материалами и расходами\s+([\d.,]+)/u);want.push(b*c,a+b*c+d);decimals=[.0051,.0051];}
+  else{fields=answer.match(/^([\d.,]+)\s+с учётом/u);want.push(a+b*c+d);decimals=[.0051];}
+ }
+ if(!fields||fields.length!==want.length+1)auditIssue11(r,'Результат не соответствует формату этого калькулятора. Сохрани его вместе с исходными данными.');
+ else want.forEach((n,i)=>{const got=num11(fields[i+1]);if(Math.abs(got-n)>(decimals[i]||0)+1e-8)auditIssue11(r,`Показатель №${i+1}: указано ${got}, по формуле получается ${Number(n.toFixed(3))}. Перепроверь исходные числа и единицы.`);});
+ r.summary.push('Сверка по формуле генератора и указанным исходным данным.');
+ const how={'Петли и ряды':'Размер в см × плотность / 10, затем округление. Кромки считай отдельно.','Размер полотна':'Петли и ряды × 10, затем деление на соответствующую плотность.','Расход пряжи':'Площадь детали / 100 × вес образца 10 × 10 см; затем запас, метраж и округление мотков вверх.','Канва Aida':'Крестики × 2,54 / номер канвы; к каждой стороне прибавь 10 см для двух полей.','Раскрой ткани':'Целое число деталей поперёк определяет число полос; затем умножь на высоту детали.','Стоимость работы':'Часы × ставка + материалы + прочие расходы.','Шапка':'Набор под восемь клиньев с облеганием; число рядов из высоты и плотности.','Носки':'Набор распределяется на четыре спицы, половина петель отводится под пятку.','Варежки':'Набор кратен четырём, высота рассчитывается по плотности.','Макраме':'Ширина / шаг узла с округлением вверх; четыре конца на квадратный узел.','Топ без рукавов':'Полуобхват по большей мерке + свобода облегания, затем припуски и разметка.','Материалы для пледа':'Округли число мотивов по каждой стороне вверх, умножь и добавь запас на вес.'}[name];
+ if(how)r.steps.push(how);
+ r.steps.push('Полученный результат: '+answer.slice(0,1800));
+ if(guide||['Петли и ряды','Размер полотна','Расход пряжи','Раскрой ткани'].includes(name))r.warnings.push('Формула не подтверждает посадку, раппорт или свойства образца. Сверь на материале перед работой.');
+ return r;
+}
+function checkCalcText11(lines){
+ const k=lines.findIndex(l=>l.trim());
+ const name=lines[k]?.trim();if(![...calcKeys11,...guideKeys11].includes(name))return null;
+ const n=calcKeys11.indexOf(name),params=lines.slice(k+1,k+1+(calcArity11[n]||0));
+ if(n>=0&&params.length===calcArity11[n]&&params.every(l=>/\s—\s[\d.,]+\s*$/u.test(l))){
+  return checkCalc11({name,from:'bot',inputs:params.map(l=>num11(l.split(' — ').at(-1))),answer:lines.slice(k+1+params.length).join('\n').trim()});
+ }
+ const r=auditResult11('calc',name);r.steps.push(...lines.slice(k+1).map(x=>x.trim()).filter(Boolean));r.warnings.push('Не хватает исходных мерок для пересчёта. Используй «Проверить расчёт» в инструменте, где он сформирован, или пришли полное сообщение с входными данными.');
+ return r;
+}
+function auditPetelka11(source, requested='auto'){
+ let t=String(source).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ if(t.endsWith('\n'))t=t.slice(0,-1);
+ if(!t.trim())return blankAudit11('Вставь схему или выбери файл.');
+ if(t.length>2000000)return blankAudit11('Слишком большой текст. Используй экспорт «Петельки» без сторонних изображений.');
+ const lines=t.split('\n'), [first,next]=lines.map(l=>l.trim()).filter(Boolean);
+ const nativeGrid=/^(?:C2C|Aida\s+\d+\b|Бисер на станке\s*•|Алмазная мозаика\s*•|Термомозаика\s*•|Пэчворк по фото\s*•)/iu.test(first||'')||/^\d+\s*[×хx]\s*\d+\s*клеток\s*•/iu.test(next||'');
+ const n=nativeGrid?lines.filter(l=>/^\s*(?:(?:Ряд|Диагональ)\s+\d|\d+\s*[←→])/iu.test(l)).length:lines.length;
+ if(n>500){
+  const r=auditResult11('limit','Схема превышает 500 строк');
+  r.summary.push(`Получено ${n} строк. Максимум — 500 включительно.`);
+  r.warnings.push('Не проверено ни одной строки. Раздели на части по законченным деталям или секциям, сохрани номера и легенду в каждой.');
+  return r;
+ }
+ let r;
+ if(/^[\[{]/u.test(first||'')){
+  try{
+   const x=JSON.parse(t);
+   if(x&&x.app==='petelka-audit'&&x.version===1){
+    if(x.kind==='calc')r=checkCalc11(x.data||{});
+    else if(x.kind==='text'&&typeof x.data==='string')r=auditPetelka11(x.data,requested);
+    else if(x.kind==='grid')r=checkProject11(x.data);
+    else if(x.kind==='yarn')r=checkYarn11(x.data||{});
+    else r=blankAudit11('Тип данных экспорта неизвестен.');
+   }else r=checkProject11(x);
+  }catch{r=blankAudit11('JSON не читается. Скачай файл проекта заново, не копируй его частями.');}
+ }else if(/^(?:<\?xml[^>]*>\s*)?<svg\b/iu.test(t.trim()))r=checkSvg11(t);
+ else if(/<(?:svg|script|iframe)\b/iu.test(first||''))r=blankAudit11('Неизвестный текстовый формат; для выкройки нужен исходный SVG.');
+ else {
+  const native=checkPetelkaGridText(t);
+  if(native){
+   r={...native,type:'grid'};
+   for(let i=0;i<lines.length;i++){
+    const l=lines[i].trim();
+    if(l&&!/^((?:Ряд|Диагональ)\s+\d|\d+\s*[←→])/iu.test(l))r.steps.push(`Заголовок/примечание, строка ${i+1}: ${l}`);
+   }
+  }
+  else r=checkSewText11(lines)||checkPlush11(lines)||checkCalcText11(lines);
+  if(!r){
+   const rows=checkPetelkaPattern(t);
+   if(rows.some(it=>it.status!=='note')||requested==='rows'){
+    r=auditResult11('rows',/амигуруми/iu.test(first||'')?'Амигуруми · проверка рядов':'Текстовая схема · проверка рядов');
+    let checked=0,counted=0,notRead=0,notes=0;
+    for(const it of rows){
+     const row=it.row===null?'Строка '+it.line:`Ряд ${it.row}${it.rowEnd>it.row?'–'+it.rowEnd:''} (строка ${it.line})`;
+     if(it.status==='note'){notes++;r.steps.push(`Строка ${it.line}: ${it.message}`);continue;}
+     if(it.status==='unverified'){notRead++;r.warnings.push(`${row}: ${it.message}`);continue;}
+     if(it.status==='mismatch')auditIssue11(r,it.message,it.line);
+     else if(it.status==='counted')counted++;
+     else checked++;
+     r.steps.push(`${row}: ${it.decoded?it.decoded+'. ':''}${it.message}`);
+    }
+    r.summary.push(`Сходится: ${checked} · Расхождения: ${r.issues.length} · Только подсчёт: ${counted} · Не разобрано: ${notRead} · Примечания: ${notes}.`);
+    r.warnings.push('У произвольного текста сверяю распознанные операции и явные итоги. Переходы между рядами сравниваю только для полного шаблона с известным началом ряда.');
+   }else r=blankAudit11('Не распознаны данные схемы. Пришли исходный TXT «Петельки» с заголовком, легендой и рядами или файл проекта JSON.');
+  }
+ }
+ if(requested!=='auto'&&r.type!==requested&&['grid','rows','sew','calc'].includes(r.type))return blankAudit11(`Файл распознан как «${auditTypeNames11[r.type]}». Выбери этот раздел или автоопределение. Чужие правила не применены.`);
+ const single=`Вход: ${n} ${nativeGrid?'строк сетки (заголовок и легенда разобраны отдельно)':'строк'}. Максимум 500.`;
+ if(!r.summary.some(x=>x.startsWith('Вход:')))r.summary.unshift(single);
+ return r;
+}
+function auditManifest11(kind,data){return {app:'petelka-audit',version:1,kind,data};}
+function estimateYarn11(mode, measures, target, reserve){
+ if(!finite11(reserve,0,100)||!Array.isArray(measures))return null;
+ let n;
+ if(mode==='swatch'){
+  if(measures.length!==5||!measures.every(m=>finite11(m,.000001,10000))||!finite11(target,1,10000))return null;
+  const [w,h,g,a,b]=measures;
+  n=g*(a*b)/(w*h)*target/100;
+ }else if(mode==='meters'&&measures.length===1&&finite11(measures[0],.000001))n=measures[0];
+ else return null;
+ n+=n*reserve/100;
+ return finite11(n,.01,1000000)?Math.ceil(n-4*Number.EPSILON*Math.max(1,n)):null;
+}
+function checkYarn11(data){
+ const r=auditResult11('calc','Хватит ли пряжи? · '+String(data.label||'проект').slice(0,100));
+ const n=estimateYarn11(data.mode,data.measures,data.target,data.reserve);
+ if(n===null){auditIssue11(r,'Некорректные мерки, исходный метраж или запас в процентах. Повтори расчёт вместе с исходными данными.');return r;}
+ if(n!==data.required)auditIssue11(r,`Указано ${data.required} м, а по расчёту нужно ${n} м.`);
+ r.summary.push(`Расчёт: ${n} м с запасом ${data.reserve}%.`);
+ r.steps.push(data.mode==='swatch'?'Раздели площадь детали на площадь образца, умножь на вес образца, переведи граммы в метры по этикетке и добавь запас.':'Прибавь запас к указанному метражу, затем округли результат вверх.');
+ if(!Array.isArray(data.stock)||data.stock.length>1000){auditIssue11(r,'Не прочитан список остатков. Экспортируй расчёт заново.');return r;}
+ data.stock.forEach((m,i)=>{
+  if(!m||!finite11(m.g,.000001,100000)||!finite11(m.m,.000001,10000)){auditIssue11(r,'В позиции указаны недопустимые граммы или метраж.',i+1);return;}
+  const raw=m.g*m.m/100, left=Math.floor(raw+4*Number.EPSILON*Math.max(1,raw));
+  const compatible=data.target==null||Math.abs(m.m-data.target)<=data.target*.15+1e-9;
+  if(m.remaining!==left||m.comparable!==compatible)auditIssue11(r,`Позиция «${String(m.name||i+1).slice(0,80)}»: расход и остаток противоречат полям мотка.`,i+1);
+  const result=!compatible?'метраж отличается больше чем на 15%':left<n?`не хватает ${n-left} м`:`хватает, остаётся около ${left-n} м`;
+  r.steps.push(`${String(m.name||i+1).slice(0,80)}: ${left} м, ${result}.`);
+ });
+ r.warnings.push('Остатки разных позиций не складываются. Состав, цвет, партию и плотность сверяй отдельно.');
+ return r;
+}
+
+const encodeAudit11=obj=>{
+ const bytes=new TextEncoder().encode(JSON.stringify(obj));let out='';
+ for(let i=0;i<bytes.length;i+=16384)out+=String.fromCharCode(...bytes.subarray(i,i+16384));
+ return btoa(out);
+};
+function unb64Audit11(s) {
+ if(s.length>2700000||!/^[a-z0-9+/]+={0,2}$/i.test(s))throw Error('Файл содержит повреждённые данные схемы.');
+ return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+}
+const crcTable11=Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=(i>>>1)^((i&1)?0xedb88320:0);return i>>>0;});
+function crcAudit11(a){let v=0xffffffff; for(const n of a)v=(v>>>8)^crcTable11[(v^n)&255];return (v^0xffffffff)>>>0;}
+const pngSig11=[137,80,78,71,13,10,26,10];
+function scanPng11(buf){
+ const a=new Uint8Array(buf),d=new DataView(buf);
+ if(!pngSig11.every((x,i)=>a[i]===x)||a.length<45)throw Error('Файл не похож на PNG.');
+ let p=8,end=0;const vals=[];
+ while(p+12<=a.length){
+  const n=d.getUint32(p), j=p+n+12;
+  if(j>a.length)throw Error('PNG оборван. Скачай файл заново.');
+  const tag=String.fromCharCode(...a.subarray(p+4,p+8));
+  if(tag==='tEXt'&&n>=13){
+   const k=a.subarray(p+8,p+21);const label=String.fromCharCode(...k);
+   if(label==='PetelkaAudit\0'){
+    if(crcAudit11(a.subarray(p+4,j-4))!==d.getUint32(j-4))throw Error('Контрольная сумма данных PNG не сходится.');
+    vals.push(new TextDecoder().decode(a.subarray(p+21,j-4)));
+   }
+  }
+  if(tag==='IEND'){end=p;break;}
+  p=j;
+ }
+ if(!end)throw Error('В PNG нет окончания файла.');
+ if(vals.length>1)throw Error('В PNG найдено несколько конфликтующих описаний.');
+ return {end,encoded:vals[0],w:d.getUint32(16),h:d.getUint32(20)};
+}
+async function attachPngAudit11(blob,obj){
+ const raw=await blob.arrayBuffer(), end=scanPng11(raw).end;
+ const payload=new TextEncoder().encode('tEXtPetelkaAudit\0'+encodeAudit11(obj));
+ const chunk=new Uint8Array(payload.length+8), d=new DataView(chunk.buffer);
+ d.setUint32(0,payload.length-4);chunk.set(payload,4);d.setUint32(chunk.length-4,crcAudit11(payload));
+ return new Blob([raw.slice(0,end),chunk,raw.slice(end)],{type:'image/png'});
+}
+async function legacyGridImage11(f,w,h){
+ if(w*h>25000000)throw Error('PNG больше 25 мегапикселей. Используй исходный TXT или JSON.');
+ const candidates=[42,36].map(m=>({m,cols:(w-2*m)/18,rows:(h-2*m)/18})).filter(g=>[g.cols,g.rows].every(n=>Number.isInteger(n)&&n>=2&&n<=250));
+ if(!candidates.length)return blankAudit11('Это изображение без данных схемы. Для полноценной проверки пришли TXT, JSON или новый экспорт PNG.');
+ if(typeof createImageBitmap!=='function')return blankAudit11('Этот браузер не может прочитать старую картинку. Используй TXT или JSON.');
+ const img=await createImageBitmap(f);let a;
+ try {
+ const c=cv(w,h),ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+ const pixel=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3);
+ const isRed=p=>p[0]>230&&p[1]<70&&p[2]<90;
+ let g=candidates.find(t=>t.m===42&&isRed(pixel(36,t.m+t.rows*9))&&isRed(pixel(t.m+t.cols*9,36)));
+ const isGray=p=>p.every(v=>v===153);
+ if(!g)g=candidates.find(t=>t.m===36&&isGray(pixel(t.m,t.m+7))&&isGray(pixel(t.m+17,t.m+7))&&isGray(pixel(t.m+7,t.m)));
+ if(!g)return blankAudit11('На изображении нет служебных меток штатной сетки. Фото и скриншоты не выдаются за проверенную схему.');
+ const pal=[], map=new Map(), cells=[];
+ for(let j=0;j<g.rows;j++){
+  const pixels=ctx.getImageData(g.m,g.m+18*j+2,18*g.cols,1).data;
+  for(let i=0;i<g.cols;i++){const v=18*i*4+8, hex='#'+Array.from(pixels.subarray(v,v+3)).map(n=>n.toString(16).padStart(2,'0')).join('');
+   if(!map.has(hex)){map.set(hex,pal.length);pal.push(hex);if(pal.length>24)return blankAudit11('Не удалось выделить штатную палитру. Возможно, PNG был изменён. Используй TXT или JSON.');}
+   cells.push(map.get(hex));
+  }
+ }
+ a=checkProject11({w:g.cols,h:g.rows,pal,cells,tech:'Цветовая сетка PNG',name:f.name});
+ }finally{img.close();}
+ a.warnings.unshift('Старый PNG: восстановлена только видимая цветовая сетка. Символы, специальные петли, размеры и тип рукоделия не подтверждены. Для полной расшифровки нужен TXT.');
+ return a;
+}
+async function auditFile11(file,selected) {
+ if(!file||!file.size)throw Error('Файл пуст. Скачай его заново.');
+ if(file.size>8000000)throw Error('Файл больше 8 МБ. Используй TXT или JSON со схемой.');
+ const ext=file.name.toLowerCase().split('.').at(-1);
+ if(ext==='png'){
+  const meta=scanPng11(await file.arrayBuffer());
+  const r=meta.encoded?auditPetelka11(unb64Audit11(meta.encoded),selected):await legacyGridImage11(file,meta.w,meta.h);
+  if(meta.encoded)r.warnings.unshift('Проверены данные, встроенные в PNG; внешний вид файла не сравнивался с сеткой.');
+  else if(r.type==='grid'&&selected!=='auto'&&selected!=='grid')return blankAudit11('PNG содержит клеточную схему. Выбери «Схемы по клеткам» или автоопределение.');
+  return r;
+ }
+ if(ext==='pdf'){
+  const ascii=new TextDecoder('latin1').decode(await file.arrayBuffer());
+  if(!ascii.startsWith('%PDF-'))throw Error('Файл не похож на PDF.');
+  const matches=[...ascii.matchAll(/^%PETELKA-AUDIT[ \t]+([A-Za-z0-9+/=]+)[ \t]*\r?$/gm)];
+  if(matches.length!==1)return blankAudit11('В этом PDF нет однозначных данных схемы. Старый PDF печатался изображениями. Открой исходный проект и экспортируй его заново либо загрузи TXT/JSON.');
+  const r=auditPetelka11(unb64Audit11(matches[0][1]),selected);r.warnings.unshift('Проверены данные схемы, встроенные в PDF. Графические страницы отдельно не сверялись.');return r;
+ }
+ if(!['txt','md','json','svg','csv'].includes(ext))throw Error('Поддерживаются TXT, JSON, SVG, PNG и PDF. Для фото без данных попробуй «Из фото в схему».');
+ const raw=new Uint8Array(await file.arrayBuffer());let source;
+ try {
+  source=new TextDecoder(raw[0]===255&&raw[1]===254?'utf-16le':raw[0]===254&&raw[1]===255?'utf-16be':'utf-8',{fatal:true}).decode(raw);
+ }catch{source=new TextDecoder('windows-1251').decode(raw);}
+ return auditPetelka11(source,selected);
+}
+function auditReport11(r) {
+ return [r.title,...r.summary,'','Что исправить:',...r.issues.map(it=>(it.line?`Строка ${it.line}: `:'')+it.message),'','Что не подтверждено:',...r.warnings,'','Расшифровка:',...r.steps].join('\r\n');
+}
+function patternReview11(initial='', selected='auto'){
+ stop9();
+ page(`<div class="pet10"><h1>Проверь мою схему</h1><p>До 500 строк. Проверка и расшифровка идут на устройстве: файл не отправляется на сервер.</p>
+ <label>Тип схемы<select id="auditKind11">${Object.entries(auditTypeNames11).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+ <details><summary>Какие схемы можно проверить</summary><p>Экспорт «Петельки»: ряды и игрушки, вышивка крестиком, прочие сетки, выкройки и расчёты. Принимаю TXT, JSON, SVG, PNG и PDF. Если по файлу нельзя проверить технику или размеры, так и напишу.</p></details>
+ <form id="auditForm11"><label>Схема текстом<textarea id="auditText11" rows="7" spellcheck="false" placeholder="Ряд 1: 6 сбн = 6 п."></textarea></label>
+ <label>Или выбери файл<input id="auditFile11" type="file" accept=".txt,.md,.csv,.json,.svg,.png,.pdf"></label>
+ <div class="bar"><button class="cta">Проверить</button><button id="samplePattern11" type="button">Подставить пример</button></div></form>
+ <div id="auditResult11" aria-live="polite"></div></div>`);
+ heading7(1);
+ const i=$('auditText11'),k=$('auditKind11'),f=$('auditFile11'),output=$('auditResult11');k.value=selected;
+ let rev=0; 
+ const el=(tag,value)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=value;return n};
+ function render(r){
+  output.replaceChildren();output.append(el('h2',r.title));for(const s of r.summary)output.append(el('p',s));
+  if(r.type!=='limit'&&r.type!=='unknown')output.append(el('b',r.issues.length?`Найдено замечаний: ${r.issues.length}`:'В проверенных данных ошибок не найдено'));
+  const group=(name,list,style='')=>{
+   if(!list.length)return;
+   const box=el('details');if(style==='mismatch'||name==='Что не подтверждено'&&['unknown','limit'].includes(r.type))box.open=true;
+   box.append(el('summary',`${name}: ${list.length}`));const content=el('div');box.append(content);let p=0,n=40;
+   const footer=el('div');footer.className='bar';const prev=el('button','← Раньше'),next=el('button','Дальше →'),pos=el('small');
+   function draw(){content.replaceChildren();list.slice(p,p+n).forEach(it=>{const d=el('p',typeof it==='string'?it:(it.line?`Строка ${it.line}: `:'')+it.message);if(style)d.className='card result10 '+style;content.append(d);});
+     prev.disabled=p===0;next.disabled=p+n>=list.length;pos.textContent=`${p+1}–${Math.min(p+n,list.length)} из ${list.length}`;}
+   if(list.length>n){prev.onclick=()=>{p-=n;draw()};next.onclick=()=>{p+=n;draw()};footer.append(prev,pos,next);box.append(footer);}
+   draw();output.append(box);
+  };
+  group('Что исправить',r.issues,'mismatch');group('Что не подтверждено',r.warnings);group('Расшифровка',r.steps);
+  const save=el('button','Скачать полный отчёт TXT');save.onclick=()=>file6(new Blob(['\ufeff',auditReport11(r)],{type:'text/plain;charset=utf-8'}),'petelka-proverka.txt');output.append(save);
+ }
+ async function run(){
+  const ticket=++rev;
+  try{
+   if(f.files[0]&&i.value.trim())throw Error('Выбери один источник: очисти текст или убери файл.');
+   output.textContent='Разбираю схему…';
+   const r=f.files[0]?await auditFile11(f.files[0],k.value):auditPetelka11(i.value,k.value);
+   if(ticket===rev&&output.isConnected)render(r);
+  }catch(err){if(ticket===rev&&output.isConnected)output.textContent=err?.message||'Не удалось прочитать схему.';}
+ }
+ $('auditForm11').onsubmit=e=>{e.preventDefault();run();};
+ $('samplePattern11').onclick=()=>{f.value='';k.value='auto'; i.value='Aida 14 • 4 × 2 крестиков • 0.7 × 0.4 см\nВсего 8 полных крестиков.\nA   #D2CFD7   4 кр.\nB   #9197A1   4 кр.\n1 → A3 B1\n2 → B3 A1';run();};
+ if(initial){i.value=initial;run();}
+}
+patternReview10=patternReview11;
+function auditProject10(){patternReview11(JSON.stringify(auditManifest11('grid',P)),'grid');}
+function calcButtons11(host,obj){
+ if(!host)return;
+ main.querySelector('#calcAuditTools11')?.remove();
+ const d=document.createElement('div');d.id='calcAuditTools11';d.className='bar';
+ const a=document.createElement('button');a.type='button';a.textContent='Проверить расчёт';a.onclick=()=>patternReview11(JSON.stringify(obj),'calc');
+ const b=document.createElement('button');b.type='button';b.textContent='Выгрузить расчёт JSON';b.onclick=()=>file6(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),'petelka-raschet.json');
+ d.append(a,b);host.insertAdjacentElement('afterend',d);
+}
+const calcOrig11=compute;
+compute=function(){
+ const good=calcOrig11();
+ if(idx===6){
+  if(good)calcButtons11($('res'),auditManifest11('calc',{name:method,from:'web',inputs:vals().map(Number),answer:$('res').textContent}));
+  else $('calcAuditTools11')?.remove();
+ }
+ return good;
+};
+const guideOrig11=guide;
+guide=function(id){
+ guideOrig11(id);
+ const b=$('run'), call=b.onclick;
+ b.onclick=()=>{
+  call();
+  const answer=$('result').textContent, valid=answer&&!/^(Введи|Уменьши)/u.test(answer), inputs=[...main.querySelectorAll('input')].map(e=>Number(e.value.replace(',','.')));
+  if(valid)calcButtons11($('result'),auditManifest11('calc',{name:Object.keys(guides)[id],from:'guide',inputs,answer}));
+  else $('calcAuditTools11')?.remove();
+ };
+};
+const editorOrig11=editor;
+editor=function(){editorOrig11(); $('pname').parentElement.insertAdjacentHTML('afterend','<button onclick="auditProject10()">Проверить эту схему</button>');};
+const pngOrig11=png6;
+png6=function(){
+ const project=auditManifest11('grid',structuredClone(P));
+ $('board').toBlob(async b=>{
+  if(!b)return msg7(2,'PNG не сформировался. Скачай JSON проекта.');
+  try{await file6(await attachPngAudit11(b,project),'petelka.png');}
+  catch{msg7(2,'Данные PNG не записались. Скачай JSON проекта или попробуй снова.');}
+ },'image/png');
+};
+function auditPdfHeader11(p){return '%PETELKA-AUDIT '+encodeAudit11(auditManifest11('grid',p))+'\n';}
+routes7.check=patternReview11;
 
 const tab7=new URLSearchParams(location.search).get('tab')
 Object.hasOwn(routes7,tab7)?routes7[tab7]():home()

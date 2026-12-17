@@ -43,9 +43,14 @@ function renderFields(){
  if(idx!==2&&!binary.includes(method))q.push('Цветов от 2 до 12|6')
  }
  if(idx===3)q=['Номер канвы Aida|14','Ширина рисунка, см|15','Оттенков от 2 до 24|8']
- $('fields').innerHTML=(idx===2?'<label>Форма по шаблону<select id="shape">'+animals.map(a=>'<option>'+a+'</option>').join('')+'</select></label>':'')+q.map(s=>{let [name,v]=s.split('|');return '<label>'+name+'<input required inputmode="decimal" value="'+v+'"></label>'}).join('')
+ $('fields').innerHTML=(idx===2?'<label>Форма по шаблону<select id="shape">'+(method==='Амигуруми крючком'?Object.entries(toy241Names).map(([k,v])=>'<option value="toy241-'+k+'">'+v+'</option>').join(''):'')+animals.map(a=>'<option>'+a+'</option>').join('')+'</select></label>':'')+q.map(s=>{let [name,v]=s.split('|');return '<label>'+name+'<input required inputmode="decimal" value="'+v+'"></label>'}).join('')
  $('go').textContent=idx===6?'Рассчитать':live?'Передать в бот →':'Проверить параметры'
  $('hint').textContent=(idx<5?'После отправки настроек пришли фото в чат бота. ':'')+(idx<3?'Замени пример плотности на свой образец. ':'')+(!live&&idx!==6?'Для получения файлов открой приложение кнопкой в чате @PetelkaStudioApp.':'')
+ if(idx===2&&method==='Амигуруми крючком'){
+ const shape=$('shape');
+ shape.selectedIndex=Object.keys(toy241Names).length;
+ shape.onchange=()=>{if(shape.value.startsWith('toy241-'))toy241Page(shape.value.slice(7))}
+ }
  $('f').oninput=compute;compute()
 }
 function vals(){return [...main.querySelectorAll('input')].map(x=>x.value.trim().replace(',','.'))}
@@ -60,7 +65,7 @@ function compute(){
  $('res').textContent=error?'Проверь числа, номер канвы и размер сетки (2–250 клеток).':s
  return !error
 }
-function submitTool(ev){ev.preventDefault();if(!compute()||idx===6)return
+function submitTool(ev){ev.preventDefault();if(idx===2&&$('shape')?.value.startsWith('toy241-')){toy241Page($('shape').value.slice(7));return}if(!compute()||idx===6)return
  if(!live){$('res').textContent+=' ✓ Форма заполнена. Отправка доступна из чата.';return}
  tg.sendData(JSON.stringify({v:5,g:kind,k:method,a:vals(),shape:$('shape')?.value}))}
 </script>
@@ -1588,8 +1593,10 @@ function toy241Build(key, gauge, rowGauge, sample){
  out.push('', 'Сборка',assembly,'Шаблон экспериментальный: арифметика рядов проверяется программно, физическое вязание и итоговое сходство пока не проверены.');
  return {text:out.join('\n'),parts,total};
 }
-function toy241Page(){
+function toy241Page(selected){
  stop9();page('<h1>Амигуруми · новые игрушки</h1><p>Три самостоятельных шаблона. Схема создаётся прямо на устройстве, без отправки в бот.</p><form id="toy241Form"><label>Игрушка<select id="toy241Kind"><option value="grinch">Гринч</option><option value="fox">Лиса</option><option value="ginger">Пряник из «Шрека»</option></select></label><label>СБН в 10 см<input id="toy241Gauge" type="number" min="5" max="60" value="20" required></label><label>Рядов в 10 см<input id="toy241Rows" type="number" min="5" max="80" value="24" required></label><label>Вес образца 10 × 10 см, г (0 — без расчёта)<input id="toy241Weight" type="number" min="0" max="100" step="0.1" value="0" required></label><button class="cta" type="submit">Создать схему</button></form><p>Для изменения размера выбери другую толщину пряжи и крючок, затем измерь плотность. Геометрия шаблона фиксирована.</p><div id="toy241Result"></div><button onclick="openTool(2)">← Игрушки</button>');heading7(2);
+ if(typeof selected==='string'&&Object.hasOwn(toy241Names,selected))$('toy241Kind').value=selected;
+ $('toy241Form').oninput=()=>$('toy241Result').replaceChildren();
  $('toy241Form').onsubmit=e=>{e.preventDefault();const result=$('toy241Result');result.replaceChildren();try{
   const key=$('toy241Kind').value,p=toy241Build(key,Number($('toy241Gauge').value),Number($('toy241Rows').value),Number($('toy241Weight').value));
   const audit=auditPetelka11(p.text,'rows');if(audit.issues.length||checkPetelkaPattern(p.text).some(r=>r.status==='unverified'))throw Error('Внутренняя проверка не прошла.');
@@ -1601,7 +1608,15 @@ function toy241Page(){
  }catch(err){result.textContent=err.message;}};
 }
 const toy241OldOpen=openTool;
-openTool=function(i){toy241OldOpen(i);if(i===2){const b=document.createElement('button');b.type='button';b.className='cta';b.textContent='Новые амигуруми: Гринч, Лиса, Пряник';b.onclick=toy241Page;main.append(b);}};
+openTool=function(i){toy241OldOpen(i);if(i===2){const b=document.createElement('button');b.type='button';b.className='cta';b.textContent='Новые амигуруми: Гринч, Лиса, Пряник';b.onclick=()=>toy241Page();$('f').before(b);}};
+const homeBeforeToys241=home;
+home=function(){
+ homeBeforeToys241();
+ const b=document.createElement('button');b.type='button';b.className='tools-home211';
+ b.textContent='🧸 Амигуруми · Гринч, Лиса, Пряник';b.onclick=()=>toy241Page();
+ const start=$('start');if(start)start.after(b);else main.prepend(b);
+};
+routes7.home=home;
 routes7.amigurumi=toy241Page;
 
 const tab7=new URLSearchParams(location.search).get('tab')
